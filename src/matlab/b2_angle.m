@@ -117,47 +117,28 @@ for what = ["std","mean"]
             nexttile; hold on; grid on; box on
             s = T(T.hemi == hemi(h) & T.cls == cn(t), :);
             yu = s.(what + "_u"); yc = s.(what + "_c"); x = s.theta; in = ~s.edge;
-            % excluded edge: grey band
+            % full swath: all 78 positions are used (cfg.edge = [], Tonboe 2026-11-24), so no edge marking (Jo 2026-11-27)
             yl = [min([yu; yc]) max([yu; yc])]; yl = yl + [-1 1]*0.08*diff(yl);
             if what == "std", yl = [floor(2*min(yc))/2 - 0.5, ceil(2*max(yu))/2 + 0.5]; end   % tight: the gap counts, not 0
-            for sd = [-1 1]
-                patch(sd*[55.7 64.5 64.5 55.7], [yl(1) yl(1) yl(2) yl(2)], [.92 .92 .92], ...
-                    'EdgeColor','none','HandleVisibility','off');
-            end
             if what == "mean", yline(0,'k:','HandleVisibility','off'); end
-            L = 1:5; Rr = 74:78;                        % edge segments incl. the first inner position
             if what == "std"
                 % area between the curves = noise removed by the RTM correction
-                patch([x(in); flipud(x(in))], [yu(in); flipud(yc(in))], cFill, 'EdgeColor','none', ...
-                    'DisplayName', 'noise removed');
-                for seg = {L, Rr}
-                    g = seg{1};
-                    patch([x(g); flipud(x(g))], [yu(g); flipud(yc(g))], cFill, 'FaceAlpha', 0.45, ...
-                        'EdgeColor','none', 'HandleVisibility','off');
-                end
+                patch([x; flipud(x)], [yu; flipud(yc)], cFill, 'EdgeColor','none', 'DisplayName', 'noise removed');
             end
-            % inner swath solid, edge dashed (left and right edge separately, joined to the inner line)
-            plot(x(in), yu(in), '-o', 'Color', cU, 'LineWidth', 2.0, 'MarkerSize', 3, 'MarkerFaceColor', cU, ...
+            plot(x, yu, '-o', 'Color', cU, 'LineWidth', 2.0, 'MarkerSize', 3, 'MarkerFaceColor', cU, ...
                 'DisplayName', 'no correction');
-            plot(x(in), yc(in), '-o', 'Color', cC, 'LineWidth', 2.2, 'MarkerSize', 3, 'MarkerFaceColor', cC, ...
+            plot(x, yc, '-o', 'Color', cC, 'LineWidth', 2.2, 'MarkerSize', 3, 'MarkerFaceColor', cC, ...
                 'DisplayName', 'with correction');
-            for seg = {L, Rr}
-                g = seg{1};
-                plot(x(g), yu(g), '--o', 'Color', cU, 'LineWidth', 2.0, 'MarkerSize', 3, 'HandleVisibility','off');
-                plot(x(g), yc(g), '--o', 'Color', cC, 'LineWidth', 2.2, 'MarkerSize', 3, 'HandleVisibility','off');
-            end
-            plot(nan, nan, '--', 'Color', [.3 .3 .3], 'LineWidth', 1.4, ...
-                'DisplayName', 'swath edge (pos. 1-4, 75-78)');
             xlim([-64.5 64.5]); ylim(yl);
             xlabel('incidence angle \theta [°]');
             if what == "std", ylabel('std of SIC [%]'); else, ylabel('mean SIC [%]'); end
             title(hn(h));
-            if h == 1 && t == 1, lg = legend('NumColumns', 2); lg.Layout.Tile = 'south'; end
+            if h == 1 && t == 1, lg = legend('NumColumns', 3); lg.Layout.Tile = 'south'; end
         end
     end
     % caption (report): std (or mean) of the open-water SIC vs. incidence angle, 1-27 Feb 1973 (as Kolbe et al.
-    % Fig. 5, in % SIC); negative angle = left side of the swath; grey bands / dashed = swath edge |theta| > 55.7 deg,
-    % cut by Kolbe et al. 2024, kept here.
+    % Fig. 5, in % SIC), all 78 scan positions (full swath); negative angle = left side of the swath; blue area = noise
+    % removed by the RTM correction. (Kolbe et al. 2024 cut |theta| > 55.7 deg; we keep the full swath.)
     report_style(fig, 'width', 'full', 'aspect', 0.85);
     exportgraphics(fig, fullfile('output', "B2_" + what + "_vs_angle.png"), 'Resolution', 140);
 end
