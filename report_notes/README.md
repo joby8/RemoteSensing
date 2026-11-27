@@ -10,7 +10,7 @@ All step notes below were updated to it on 2026-11-27, except the ones marked *h
 
 | Chapter / section | Notes | Main figures (`output/`) |
 |---|---|---|
-| **1 Introduction** (radiometer, framework, where we fit, objectives) | `meeting_2026-11-24.md` (point 14), task text | – |
+| **1 Introduction** (radiometer, framework, where we fit, objectives; why the data are bad: old sensor, single channel, season, ERA5 bias; lots of literature) | `meeting_2026-11-24.md` (point 14), `meeting_2026-11-27.md`, task text | – |
 | **2 Theory** ("Siri"): Nimbus 5 ESMR, SIC from one channel, RTM + correction, sensitivity study (without L study) | `B1_sensitivity.md` (RTM sweep, ±1σ), `B1_writing_plan.md`, `B1_sensitivity_report.md` (draft), `ref_Tonboe2022_plots.md`, `C3_low_pressure.md` (wind ∝ (1 − c)) | `B1e_sweep_sic.png`, `B1_tornado.png` |
 | **3 Data**: ESMR swath, ERA5 reanalysis, preprocessing / filters | `A1_data.md`, `A2_inputs.md`, `A3_filters.md`, `A3b_filter_validation.md` | `A2_tb_latlon_matlab.png`, `A3_tb_filtered.png`, `A3b_hard_cases.png` |
 | **4 Methodology**: tie points, uncorrected / corrected SIC, uncertainty, evaluation | `A4_tiepoint_masks.md`, `A4b_tp_sweep.md` (A4b–A4d), `A4e_tp_outliers.md` (rejected), `A6b_iterative.md`, `B8_uncertainty.md` (method part), `pipeline_flowchart.html` | `A4_masks.png` |
@@ -18,9 +18,9 @@ All step notes below were updated to it on 2026-11-27, except the ones marked *h
 | **5.2 Results Task 2**: most important parameters (exclusion, data vs. RTM, L study) | `B1_sensitivity.md`, `B1i_L_study.md`, `B1e_tonboe_style.md`, `B1_writing_plan.md` | `B1c_exclusion.png`, `B1h_scatter_*.png`, `B1i_L_study.png` |
 | **5.3 Results Task 3**: incidence angle (incl. outer scan positions) | `B2_angle.md` | `B2_std_vs_angle.png`, `B2_mean_vs_angle.png` |
 | **5.4 Uncertainty** (higher over multiyear ice) | `B8_uncertainty.md` | `B8_uncertainty_map.png` |
-| **5.5 Case studies**: one low (12 Feb), lows over the month, atlases | `C3_low_pressure.md`, `C3b_low_month.md`, `C1_SP459_comparison.md`, `C2_feb1973_books.md`, `C2_SP489_arctic_book.md` | `C3_low_map.png`, `C3_low_transect.png`, `C3b_low_month.png`, `C2_feb1973_maps.png`, `C2b_maps.png` |
+| **5.5 Case studies**: one low (12 Feb, only this example: meeting 2026-11-27), atlases | `C3_low_pressure.md`, `C1_SP459_comparison.md`, `C2_feb1973_books.md`, `C2_SP489_arctic_book.md` | `C3_low_era5.png`, `C3_low_sic.png`, `C2_feb1973_maps.png`, `C2b_maps.png` |
 | **5.6 Recommendation (Task 4)** | to come (B4); inputs in B1 ("Hand over to Task 4"), B2, B7 | – |
-| **6 Discussion**: geography of Task 1/2, ice edge, multiyear ice, limitations, deviations from Kolbe et al. | `B7_correction_map.md`, `B8_uncertainty.md` (multiyear ice), `B2_angle.md` (side asymmetry), `A4_tiepoint_masks.md` (272 K), `meeting_2026-11-24.md` | – |
+| **6 Discussion**: geography of Task 1/2 (mostly V, wind regionally / Antarctic westerlies), ice edge, multiyear ice, land spillover, V–L correlation, ERA5 bias, sensor problems, books lower over ice, where we fit in the literature, deviations from Kolbe et al. | `B7_correction_map.md` (incl. B7b), `meeting_2026-11-27.md`, `B8_uncertainty.md` (multiyear ice), `B2_angle.md` (side asymmetry), `A4_tiepoint_masks.md` (272 K), `meeting_2026-11-24.md` | – |
 | **7 Conclusion** | back to Task 1–4 | – |
 | Figures / seminar | `globe_viewer.md` | `globe/ESMR_globe.html` |
 
@@ -59,19 +59,19 @@ All step notes below were updated to it on 2026-11-27, except the ones marked *h
 | Reference: how Tonboe et al. (2022) plot sensitivity | [ref_Tonboe2022_plots.md](ref_Tonboe2022_plots.md) | |
 | B1i L study: mean L vs. per-pixel L | [B1i_L_study.md](B1i_L_study.md) | current |
 | B2 Std vs. incidence angle, whole swath (Task 3) | [B2_angle.md](B2_angle.md) | current |
-| B7 Where the correction changes the SIC (map) | [B7_correction_map.md](B7_correction_map.md) | current |
+| B7 Where the correction changes the SIC (map), B7b 2nd/3rd input | [B7_correction_map.md](B7_correction_map.md) | current |
 | B8 SIC uncertainty (Kolbe Eq. 18–19) | [B8_uncertainty.md](B8_uncertainty.md) | current |
 | C1 NASA SP-459 (Antarctic) | [C1_SP459_comparison.md](C1_SP459_comparison.md), [C1_sp459_steps.html](C1_sp459_steps.html) | current (fix section) |
 | C2 Feb 1973 against both books (SP-489, SP-459) | [C2_feb1973_books.md](C2_feb1973_books.md), [C2_SP489_arctic_book.md](C2_SP489_arctic_book.md) | current |
 | C3 Low-pressure example, 12 Feb 1973 | [C3_low_pressure.md](C3_low_pressure.md) | current |
-| C3b Lows over the whole month | [C3b_low_month.md](C3b_low_month.md) | current |
+| C3b Lows over the whole month | [C3b_low_month.md](C3b_low_month.md) | not in the report (meeting 2026-11-27) |
 | Visualisation | [globe_viewer.md](globe_viewer.md) | |
 | Pipeline overview | [pipeline_flowchart.html](pipeline_flowchart.html) | 17 Nov state |
 | Session 2026-11-13, questions 13 / 17 Nov | [questions_2026-11-13.md](questions_2026-11-13.md), [questions_2026-11-17.md](questions_2026-11-17.md) | decisions |
-| Meetings 2026-11-17 / 20 / 24 | [meeting_2026-11-17.md](meeting_2026-11-17.md), [meeting_2026-11-20.md](meeting_2026-11-20.md), [meeting_2026-11-24.md](meeting_2026-11-24.md) | decisions, to-dos |
+| Meetings 2026-11-17 / 20 / 24 / 27 | [meeting_2026-11-17.md](meeting_2026-11-17.md), [meeting_2026-11-20.md](meeting_2026-11-20.md), [meeting_2026-11-24.md](meeting_2026-11-24.md), [meeting_2026-11-27.md](meeting_2026-11-27.md) | decisions, to-dos |
 | Recomputes 23 / 24 Nov: old → new numbers | [rerun_2026-11-23.md](rerun_2026-11-23.md), [rerun_2026-11-24.md](rerun_2026-11-24.md) | |
 
-## Still open (meeting 2026-11-24)
+## Still open (meetings 2026-11-24 / 27; to-do list in `../PROGRESS.md`)
 - B4: Task 4 recommendation.
 - Multiyear ice: our B8 map shows MYI as low SIC, not as higher δc (see `B8_uncertainty.md`); decide how to show it.
 - Clipping check done 2026-11-27 for the figures in `../PlotsReport/` (copies of `output/`, current state): no SIC is clipped.

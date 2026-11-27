@@ -14,6 +14,7 @@ title). Captions: `captions.md` (draft, from the `% caption (report)` comments i
 | B1i_L_study | main | b1i_L_study.m |
 | B2_std_vs_angle | main | b2_angle.m |
 | B7_correction_map | main | b7_correction_map.m (size not changed) |
+| B7b_rank_inputs | appendix | b7b_rank_inputs.m (reads output/B7_grid.mat) |
 | B8_uncertainty_map / B8_uncertainty_parts | main / appendix | b8_uncertainty.m |
 | C1_sp459_side_by_side | main | c1_sp459_compare.m |
 | C2_sp489_side_by_side | appendix | c2d_sp489_side_by_side.m |

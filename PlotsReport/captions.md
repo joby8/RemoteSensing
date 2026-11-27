@@ -74,6 +74,11 @@ and uncorrected (dashed).
 
 **B1e_sweep_sic_arctic**: As B1e_sweep_sic_antarctic for the Arctic.
 
+**B7b_rank_inputs**: Ranking of the ERA5 inputs by their mean share of the RTM correction per cell, 1-27 Feb 1973, all
+ocean pixels |lat| ≥ 50° (iteration 2): input with the 2nd (a, c) and 3rd (b, d) largest |mean share|; the largest is in
+Fig. B7_correction_map. Arctic top, Antarctic bottom; polar grid 50 km, cells with fewer than 20 pixels blank, land (ERA5)
+grey, circles every 10° latitude.
+
 **B8_uncertainty_parts**: The two parts of the total uncertainty in B8_uncertainty_map: (a, c) algorithm uncertainty
 (Eq. 18), (b, d) resampling uncertainty (max - min in a 3 × 3 window). Same grid and period.
 

@@ -66,6 +66,29 @@ not 0. They include water that the tie-point mask excludes: 50–55°, SST ≤ 2
     cluster W even ranks first).
   - The remaining negative bias of the corrected SIC outside the tie-point cluster → limitation (L, spill-over).
 - Figure: `output/B7_correction_map.png`, as is or with only the first and third columns for a narrower version.
+- Appendix: `output/B7b_rank_inputs.png` (2nd and 3rd largest input), see B7b below.
+
+## B7b: 2nd and 3rd largest input (meeting 2026-11-27)
+- Script `src/matlab/b7b_rank_inputs.m` reads `output/B7_grid.mat` (run `b7_correction_map.m` first). Per cell the four
+  inputs are ranked by |mean share|; the map shows the input on rank 2 and rank 3. Figure `output/B7b_rank_inputs.png`
+  (copy in `PlotsReport/appendix/`), counts `output/B7b_rank_counts.csv`. Same grid, cells and colours as B7.
+- Share of cells (all ocean cells |lat| ≥ 50°, incl. ice):
+
+| | rank | V | W | Ts | Ti |
+|---|---|---|---|---|---|
+| Arctic (12 967 cells) | 1st | 31.4 % | 11.1 % | 1.0 % | 56.4 % |
+| | 2nd | 58.2 % | 23.5 % | 15.1 % | 3.2 % |
+| | 3rd | 8.4 % | 54.3 % | 33.6 % | 3.7 % |
+| Antarctic (19 696 cells) | 1st | 86.4 % | 7.8 % | 2.2 % | 3.6 % |
+| | 2nd | 9.7 % | 65.1 % | 22.3 % | 2.9 % |
+| | 3rd | 3.6 % | 23.1 % | 69.5 % | 3.8 % |
+
+- **Antarctic:** V is first almost everywhere; **W is second over most of the Southern Ocean**, a closed ring at
+  50–60° S (the belt of strong westerlies around Antarctica), and Ts third. Near the coast W is second or third in
+  patches (Weddell, Ross); Ti is second along the coastal ice. → for the text: the correction is mostly V, but the wind
+  share maps the Southern Ocean westerly belt (meeting 2026-11-27: "certain Antarctic winds").
+- **Arctic:** many cells are ice, so Ti is first in 56 %. V is second over the pack ice, W second over the North Atlantic
+  and North Pacific (storm tracks), Ts second in the open North Atlantic. W is third over the central Arctic.
 
 ## History
 - 2026-11-17 (first version, SST > 278 K): open water ΔSIC positive everywhere (+0.9 to +11 %, largest at

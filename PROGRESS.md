@@ -58,6 +58,19 @@
 
 - [x] C3 Low-pressure example (meeting 2026-11-20, point 8): `c3_low_case.m` → `output/C3_low_map.png`, `C3_low_transect.png`; 12 Feb 08:19 UTC, 942 hPa low in the Norwegian Sea. W part +5 % in the calm core, −3 % under the wind ring; V part −5 % in the cloud band; open-water std 6.5 → 5.5 % within 600 km of the core. Notes: `report_notes/C3_low_pressure.md`
 
+- [ ] **Meeting 2026-11-27 to-dos** (details under Decisions, notes in `report_notes/meeting_2026-11-27.md`):
+  - [x] B7b map of the 2nd and 3rd largest correction input per cell (`b7b_rank_inputs.m` → `output/B7b_rank_inputs.png`, `B7b_rank_counts.csv`, in `PlotsReport/appendix/`) (2026-11-27)
+  - [ ] Methodology flowchart: each step with *why* we do it (on hold, Jo 2026-11-27)
+  - [x] Book plots in the report (both books already in `PlotsReport`)
+  - [x] C3 low pressure: only the single example (12 Feb) in the report, not the whole month (already so)
+  - [ ] Results + discussion: book comparison, why the books give lower SIC over ice (Jo does the visual comparison)
+  - [ ] Text: the correction is mostly V; wind matters regionally and shows Antarctic wind phenomena (B7, B7b)
+  - [ ] Text: land spillover noise, explain the problem; no extra algorithm
+  - [ ] Text: V–L correlation (discussion only, no new calculation)
+  - [ ] Intro + discussion: why the data are bad (old sensor, single channel, season, ERA5 bias) and what we do about it
+  - [ ] Literature: use it a lot in intro and theory, and place our results among other work (Kolbe 2024, Tellefsen 2026, Tonboe 2022, …)
+  - [x] Captions for all figures (already in `PlotsReport/captions.md` / `figures.tex`; B7b added)
+
 - [ ] B4 Task 4: recommendation (angle cut-off, which variables, ice side, clouds).
 
 - [ ] B5 Seminar slides (length tbc) · B6 Report.
@@ -84,6 +97,19 @@
   - Task 2 = **sensitivity study with the RTM**.
 - **(Resolved 2026-11-17, see A3b: DMI = Eq. 1 + raw-T_B Eq. 3 ± 1 line + analog ± 5 lines; we now use our own chain with the Eq. 3 line buffer.) Open question for Tonboe: whole scan lines in** `brightness_temperature_filtered`**.** The field removes whole rows around single-pixel spikes (Kolbe Eq. 3 outliers): usually spike row ± 1, sometimes 16–18 rows. Orbit 1973-02-01 04:21: 276 of 1483 rows removed, 177 of them without any out-of-range pixel; ≈ 21 000 plausible pixels (≈ 18 %) lost. Example: row 386 has 2 pixels at −77 K → rows 373–388 removed. Not the paper's Eq. 2 (&gt; 50 K row mean) as written. Ask: is dropping whole rows intended, or should we filter per pixel (Eq. 1 + Eq. 3)? Our meeting notes (2026-11-10) only say "use the filtered field"; compare with the less aggressive filter in Tellefsen et al. 2026. Details: `report_notes/A3_filters.md` → Open.
 - **Meeting with Tonboe (2026-11-17)**, notes in `report_notes/meeting_2026-11-17.md`: map where the correction is largest; inverted grey Task 2 plot; L = 0 / mean / actual run (effect on wind); SST needs another frequency; Antarctic summer ice (vapour, melt) explains weird data; check tie-point masks (raise T_B limit); use the land mask in `provided/resampling_example/` (limit 0.1?); open-water SIC mean ≈ 0 → std is the result.
+- **Meeting 2026-11-27** (handwritten notes, clarified with Jo):
+  - Books: explain why the books are so low over ice compared with ours; talk about the book comparison; include the book plots.
+  - Wind: B7 shows that W always dominates the correction in certain regions → write about wind driving the correction there. Mostly the correction is still V; wind is interesting because it shows certain Antarctic wind phenomena.
+  - Correction per input: B7 shows the dominant input; he would like a plot of the 2nd and 3rd largest input as well (appendix). (We keep 2 iterations for the SIC; a 3rd iteration is out of scope.)
+  - Land spillover noise: only explain it in the report, no extra algorithm.
+  - Good captions for all figures.
+  - V–L correlation: discuss in the report only.
+  - Literature: show how we fit into the framework of other work.
+  - Low pressure: good for the evaluation, but only the one example, not the whole month.
+  - Flowchart for the methodology, saying why we do each step.
+  - Old sensor has problems (also seasonal, single channel) → discuss the satellite's problems.
+  - ERA5 has biases, and we use it for the correction → intro (why the data are bad, what we do about it) and discussion.
+  - Literature: use it a lot in intro and theory, not only in the discussion.
 - Still to check: seminar length (newer paper from Tonboe's mail is optional reading).
 - `esmr_rtm.py` ice emissivity table (0.93) ≠ paper Table 1 (0.91); irrelevant over open water.
 - `provided/esmr_rtm.m` is scalar-only and uses `endif` (Octave syntax, not valid in MATLAB): needs a fixed/vectorised copy in `src/matlab/` before A5/A6. `interp1` returns NaN outside −5…25 °C.
@@ -160,3 +186,5 @@
 - 2026-11-17 · 5×5 box (Table 2 ice-edge distance) added to `tp_masks.m` (`opt.box`, default on); everything rerun. Task 1 (A6b it. 2): water σ N 9.60 → 7.04 %, S 11.65 → 9.18 %; ice N 12.45 → 10.74 %, S 24.02 → 23.18 %; Antarctic ice pixels −11 %, T_p,ice S 212.5 K. B1c ranking unchanged (V > W ≫ Ts). C1: ice area 3.43 × 10⁶ km² (was 3.48), agreement 96.0 %. Details: `report_notes/A4_tiepoint_masks.md`.
 - 2026-11-17 · C2: Feb 1973 both hemispheres vs SP-489 (N) and SP-459 (S), `c2_feb1973_books.m`: edge agreement N 93.4 % / S 97.3 %, extent N 15.68 vs 15.82, S 5.27 vs 5.12 (10⁶ km²); area ours 14.33 / 3.33 vs book classes 13.23 / 2.56; export `output/globe/feb1973.js`; notes `report_notes/C2_feb1973_books.md`
 - 2026-11-18 · C2 fix: Arctic georeference stretched vertically (wide search window, 696 points, rms 0.64 px); common cells lat ≥ 50 N / ≤ −50 S in C1 and C2 (was −52 S). New: edge agreement N 94.6 % / S 97.2 %, extent N 16.03 vs 15.60, S 5.33 vs 5.23; area 14.66 / 3.36 vs book classes 13.03 / 2.61; mean diff +10.0 / +12.9 points
+- 2026-11-27 · meeting feedback added (to-do list under Phase B, notes under Decisions) · next: B7b 2nd/3rd input map, report text
+- 2026-11-27 · B7b done: Antarctic 2nd input = W in 65 % of cells (westerly belt 50–60° S), Arctic 2nd = V (58 %); figure in `PlotsReport/appendix/`
