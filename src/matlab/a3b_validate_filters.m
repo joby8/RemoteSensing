@@ -191,7 +191,7 @@ HC = { % file pattern, centre line, position range, label
     '1973m0220t0605', 657, 30:48, '20 Feb 06:05, line 657: 240 K next to -214 K (54.7°S 84.6°E)'
     '1973m0201t0421', 381, 1:78,  '1 Feb 04:21, lines 374-389: analog glitch (Analog\_8) + spike at line 387'
     '1973m0201t1113', 801, 1:78,  '1 Feb 11:13, lines 800-807: offset block (+110 K)'};
-fig = figure('Position', [50 50 1500 900], 'Color', 'w', 'Visible', 'off');
+fig = figure('Position', [50 50 2600 1700], 'Color', 'w', 'Visible', 'off');
 tl = tiledlayout(fig, size(HC, 1), npn + 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 for h = 1:size(HC, 1)
     k = find(contains({files.name}, HC{h, 1}), 1); o = load_orbit(fn(k));
@@ -202,11 +202,13 @@ for h = 1:size(HC, 1)
         imagesc(ax, pp, rr, x(rr, pp), 'AlphaData', ~isnan(x(rr, pp))); set(ax, 'Color', [.85 .85 .85]);
         clim(ax, [100 280]); colormap(ax, parula); axis(ax, 'tight');
         title(ax, ttl, 'FontWeight', 'normal');
-        if c == 0, ylabel(ax, {HC{h, 4}, 'scan line'}, 'FontSize', 7); end
+        if c == 0, ylabel(ax, 'scan line'); end
         if h == size(HC, 1), xlabel(ax, 'scan position'); end
     end
 end
-cb = colorbar(ax); cb.Layout.Tile = 'east'; cb.Label.String = 'T_B [K] (grey = removed)';
+cb = colorbar(ax); cb.Layout.Tile = 'east'; cb.Label.String = 'T_B [K]';
+% caption (report): rows = the three cases in HC (column 4), columns = raw and each preset; grey = removed.
+report_style(fig);
 exportgraphics(fig, fullfile('output', 'A3b_hard_cases.png'), 'Resolution', 130); close(fig);
 % the 20 Feb pixels
 k = find(contains({files.name}, '1973m0220t0605'), 1); o = load_orbit(fn(k));

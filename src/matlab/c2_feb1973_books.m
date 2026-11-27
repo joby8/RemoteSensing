@@ -259,30 +259,35 @@ save(fullfile('output', 'C2_results.mat'), 'SICh', 'CLS', 'BCL', 'ICEB', 'landO'
 %% figure 1: maps. rows Arctic / Antarctic; columns our SIC, book classified, agreement + both edges
 blue = hex2rgb_({'#cde2fb','#b7d3f6','#9ec5f4','#86b6ef','#6da7ec','#5598e7','#3987e5','#2a78d6','#256abf','#1c5cab','#184f95','#104281','#0d366b'});
 surf_ = [0.988 0.988 0.984]; landc = [0.66 0.66 0.64]; nodat = [0.92 0.92 0.91]; ink = [0.043 0.043 0.043];
-cm = [surf_; interp1(linspace(0.15, 1, size(blue, 1)), blue, linspace(0.15, 1, 85)')];
+cm = [surf_; interp1(linspace(0.15, 1, size(blue, 1)), blue, linspace(0.15, 1, 85)')];   % blue classes (C2c, f2)
+cmJ = jet(101);                                             % plot rule 3: SIC maps in jet, 0-100 %
 ccA = [hex2rgb_({'#2a78d6'}); hex2rgb_({'#eb6834'}); hex2rgb_({'#1baf7a'}); surf_];
-f1 = figure('Visible', 'off', 'Position', [0 0 1700 1180], 'Color', 'w');
+f1 = figure('Visible', 'off', 'Position', [0 0 2400 1550], 'Color', 'w');
 tl = tiledlayout(f1, 2, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
 for h = 1:2
     s = R(h).st; SIC = SICh(:,:,h); cl = CLS(:,:,h); lim = 2*Re*tand((90 - abs(latlim(h)))/2);
+    out50 = abs(LATh{h}) < 50;                              % plot rule 8: nothing outside |lat| = 50 deg
     % (a) ours
     ax = nexttile; hold(ax, 'on');
-    Z = SIC; Z(SIC < 0.15) = 0.14; rgb = ind2rgb_(Z, cm, [0.14 1]);
+    Z = SIC; Z(SIC < 0.15) = 0; rgb = ind2rgb_(Z, cmJ, [0 1]);
     rgb = paint(rgb, isnan(SIC) | ~s.common, nodat); rgb = paint(rgb, landO(:,:,h), landc);   % only common ocean cells coloured
+    rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); graticule_xy(ax, Re, h, lim);
     axis(ax, 'image'); axis(ax, 1.12*[-lim lim -lim lim]); axis(ax, 'off');   % margin: lon labels sit outside the map, not on the title
-    title(ax, sprintf('%s: this work, mean SIC February 1973', hname{h}), 'FontWeight', 'normal');
+    title(ax, sprintf('%s, this work', hname{h}));
     % (b) book classified
     ax = nexttile; hold(ax, 'on');
-    Zb = zeros(n); Zb(s.midB > 0) = s.midB(s.midB > 0)/100; Zb(Zb == 0) = 0.14; rgb = ind2rgb_(Zb, cm, [0.14 1]);
+    Zb = zeros(n); Zb(s.midB > 0) = s.midB(s.midB > 0)/100; rgb = ind2rgb_(Zb, cmJ, [0 1]);
     rgb = paint(rgb, cl == 0 | ~s.common, nodat); rgb = paint(rgb, cl == 3, landc);
+    rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); graticule_xy(ax, Re, h, lim);
     axis(ax, 'image'); axis(ax, 1.12*[-lim lim -lim lim]); axis(ax, 'off');   % margin: lon labels sit outside the map, not on the title
-    title(ax, sprintf('%s: %s, classified (class midpoints)', hname{h}, bookname_(h)), 'FontWeight', 'normal');
+    title(ax, sprintf('%s, %s', hname{h}, bookname_(h)));
     % (c) agreement
     ax = nexttile; hold(ax, 'on');
     rgb = repmat(reshape(nodat, 1, 1, 3), n, n); for j = 1:4, rgb = paint(rgb, s.agr == j, ccA(j, :)); end
     rgb = paint(rgb, landO(:,:,h) | cl == 3, landc);
+    rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); graticule_xy(ax, Re, h, lim);
     fld = {'both_ice', 'only_ours', 'only_book'}; hh = gobjects(5, 1); nm = {'both ice', 'only this work', ['only ' bookname_(h)]};
     for j = 1:3
@@ -294,12 +299,14 @@ for h = 1:2
     hh(4) = plot(ax, nan, nan, '-', 'Color', '#eb6834', 'LineWidth', 1.6); hh(5) = plot(ax, nan, nan, '-', 'Color', ink, 'LineWidth', 0.9);
     nm = [nm, {['edge ' bookname_(h)], 'edge this work (15 %)'}];
     axis(ax, 'image'); axis(ax, 1.12*[-lim lim -lim lim]); axis(ax, 'off');   % margin: lon labels sit outside the map, not on the title
-    legend(ax, hh, nm, 'Location', 'southoutside', 'Box', 'off', 'NumColumns', 2, 'FontSize', 8);
-    title(ax, sprintf('%s: agreement %.1f %%, extent this work %.2f, %s %.2f (10^6 km^2)', hname{h}, s.agree_pct, ...
-        s.extent_ours, bookname_(h), s.extent_book), 'FontWeight', 'normal', 'FontSize', 10);
+    legend(ax, hh, nm, 'Location', 'eastoutside', 'Box', 'off');
+    title(ax, sprintf('%s, agreement %.1f %%', hname{h}, s.agree_pct));
 end
-ax2 = nexttile(2); colormap(ax2, cm(2:end, :)); clim(ax2, [15 100]); cb = colorbar(ax2, 'eastoutside'); cb.Label.String = 'SIC [%]';
-title(tl, 'Coloured: cells that are ocean in both maps (all numbers use these cells). Light grey: no data or ocean in one map only.', 'FontSize', 10);
+ax2 = nexttile(2); colormap(ax2, cmJ); clim(ax2, [0 100]); cb = colorbar(ax2, 'eastoutside'); cb.Label.String = 'SIC [%]';
+% caption (report): mean SIC February 1973, this work vs. the atlas (SP-489 Arctic, SP-459 Antarctic, class midpoints),
+% agreement map with both 15 % edges; legend areas in 10^6 km^2; SIC < 15 % shown as 0; coloured = cells that are ocean
+% in both maps (all numbers use these cells), light grey = no data or ocean in one map only, grey = land.
+report_style(f1);
 exportgraphics(f1, fullfile('output', 'C2_feb1973_maps.png'), 'Resolution', 130);
 
 %% figure 2: our SIC per book class

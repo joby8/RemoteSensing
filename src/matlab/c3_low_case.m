@@ -57,15 +57,16 @@ win = abs(x - x0) < box_km + 300 & abs(y - y0) < box_km + 300;   % pixels near t
 rows = any(win, 2); X = x(rows, :); Y = y(rows, :);
 sel = @(F) F(rows, :);
 land = sel(o.lsm) > 0.5;
-fig = figure('Visible','off','Color','w','Position',[50 50 1700 900]);
+fig = figure('Visible','off','Color','w','Position',[50 50 2500 1350]);
 tl = tiledlayout(fig, 2, 4, 'TileSpacing','compact','Padding','compact');
-P = {sel(o.msl), 'mean sea-level pressure [hPa]', parula(256), [940 1010];
-     sel(o.W),   'wind speed W [m/s]',             parula(256), [0 25];
-     sel(o.V),   'water vapour V [kg/m^2]',        parula(256), [0 15];
-     sel(o.L),   'cloud liquid L = tcw - tcwv [kg/m^2] (not corrected)', parula(256), [0 0.6];
-     sel(su_s),  'SIC uncorrected [%], open water, 75 km mean', diverging(256), [-8 8];
-     sel(sc_s),  'SIC corrected [%], open water, 75 km mean',   diverging(256), [-8 8];
-     sel(ds),    '\DeltaSIC = corrected - uncorrected [%]', diverging(256), [-20 20];
+% top row parula; bottom row (open-water SIC anomalies, correction) red-white-blue around 0 (Jo 2026-11-27)
+P = {sel(o.msl), 'pressure [hPa]',          parula(256), [940 1010];
+     sel(o.W),   'wind W [m/s]',            parula(256), [0 25];
+     sel(o.V),   'vapour V [kg/m^2]',       parula(256), [0 15];
+     sel(o.L),   'cloud L [kg/m^2]',        parula(256), [0 0.6];
+     sel(su_s),  'SIC uncorrected [%]',     diverging(256), [-8 8];
+     sel(sc_s),  'SIC corrected [%]',       diverging(256), [-8 8];
+     sel(ds),    '\DeltaSIC [%]',           diverging(256), [-20 20];
      sel(100 * o.dW ./ den), 'wind part of \DeltaSIC [%]', diverging(256), [-20 20]};
 for p = 1:size(P, 1)
     ax = nexttile(tl); hold(ax, 'on');
@@ -83,12 +84,13 @@ for p = 1:size(P, 1)
     colormap(ax, P{p, 3}); clim(ax, P{p, 4}); colorbar(ax);
     axis(ax, 'equal'); xlim(ax, x0 + [-1 1]*box_km); ylim(ax, y0 + [-1 1]*box_km);
     set(ax, 'XTick', [], 'YTick', []); box(ax, 'on');
-    title(ax, P{p, 2}, 'FontWeight', 'normal', 'FontSize', 11);
+    title(ax, P{p, 2});
 end
-title(tl, {sprintf('Low-pressure system over open water, %s (orbit %s UTC): core %.0f hPa at %.1f°N %.1f°%s', ...
-    datestr(datenum(1973, 2, str2double(extractAfter(day, 2))), 'dd mmm yyyy'), nm(24:27), best, lat0, abs(wrap(lon0)), ew(lon0)), ...
-    sprintf(['black: isobars every 8 hPa (ERA5 msl), red: ERA5 ice edge (siconc = 0.15), x: core, dashed: %d km around the core, ' ...
-    'magenta: cut of the transect figure; grey: land; window 3000 km, polar projection'], R_CORE)}, 'FontSize', 12);
+% caption (report): low-pressure system over open water, 12 Feb 1973 (orbit 0819 UTC), core 942 hPa at 67.4N 4.5W;
+% black: isobars every 8 hPa (ERA5 msl), red: ERA5 ice edge (siconc = 0.15), x: core, dashed: R_CORE km around the
+% core, magenta: cut of the transect figure; grey: land; window 3000 km, polar projection; SIC panels: open water,
+% 75 km mean; L = tcw - tcwv (not corrected); dSIC = corrected - uncorrected.
+report_style(fig);
 exportgraphics(fig, fullfile('output','C3_low_map.png'), 'Resolution', 150);
 
 %% figure 2: transect through the core (along track, scan position of the core) + statistics

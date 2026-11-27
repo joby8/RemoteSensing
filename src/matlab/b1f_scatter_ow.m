@@ -25,7 +25,7 @@ A = A(A.iter == 2 & A.day ~= "0228", :);
 hemi = ["N","S"]; hn = ["Arctic","Antarctic"];
 inp  = {'V','W','L','Ts'};
 unit = {'kg/m^2','m/s','kg/m^2','K'};
-name = {'water vapour V','wind speed W','cloud liquid L (not corrected)','SST T_s'};
+name = {'water vapour V','wind speed W','cloud liquid L','SST T_s'};
 xr   = {[0 30], [0 22], [0 1], [278 285]};
 nb   = 30;                                     % bins over the 1-99 % range of x
 NSUB = 15000;                                  % dots per panel
@@ -33,7 +33,7 @@ YL   = [-40 60];                               % % SIC, same in every panel
 cU = [0 0 0]; cC = [0 .45 .74]; cM = [0.93 0.55 0.10]; cD = [.72 .72 .72];
 rs = RandStream('mt19937ar', 'Seed', 1);
 
-fig = figure('Visible','off','Color','w','Position',[50 50 1900 900]);
+fig = figure('Visible','off','Color','w','Position',[50 50 2300 1300]);
 tl = tiledlayout(2, numel(inp), 'TileSpacing','compact','Padding','compact');
 rows = {};
 for h = 1:2
@@ -62,30 +62,28 @@ for h = 1:2
         mu_c = accumarray(bi(ok), sc(ok), [nb 1]) ./ cnt;
         mu_m = accumarray(bi(ok), sm(ok), [nb 1]) ./ cnt;
         g = cnt >= 200;                                    % only bins with enough pixels
-        plot(xc(g), mu_u(g), '-', 'Color', cU, 'LineWidth', 2, 'DisplayName', 'no RTM correction (bin mean)');
-        plot(xc(g), mu_c(g), '-', 'Color', cC, 'LineWidth', 2.4, 'DisplayName', 'with RTM correction (bin mean)');
-        plot(xc(g), mu_m(g), '--', 'Color', cM, 'LineWidth', 2, 'DisplayName', 'RTM, this input alone');
+        plot(xc(g), mu_u(g), '-', 'Color', cU, 'LineWidth', 2, 'DisplayName', 'no correction');
+        plot(xc(g), mu_c(g), '-', 'Color', cC, 'LineWidth', 2.4, 'DisplayName', 'with correction');
+        plot(xc(g), mu_m(g), '--', 'Color', cM, 'LineWidth', 2, 'DisplayName', 'RTM, this input only');
         yline(0, 'k:', 'HandleVisibility','off');
         sd = std(x);
         pu = polyfit(x, su, 1); pc = polyfit(x, sc, 1); pm = polyfit(x, sm, 1);
         cu_ = corrcoef(x, su); cc_ = corrcoef(x, sc); r_u = cu_(1,2); r_c = cc_(1,2);
-        text(0.03, 0.97, {sprintf('slope \\times 1\\sigma (\\sigma = %.3g %s):', sd, unit{k}), ...
-            sprintf('no corr.  %+.1f %%  (r = %.2f)', pu(1)*sd, r_u), ...
-            sprintf('corrected %+.1f %%  (r = %.2f)', pc(1)*sd, r_c), ...
-            sprintf('RTM alone %+.1f %%', pm(1)*sd)}, 'Units','normalized', ...
-            'VerticalAlignment','top', 'FontSize', 9, 'BackgroundColor', [1 1 1 .85], 'EdgeColor', [.7 .7 .7]);
+        text(0.03, 0.97, {sprintf('no corr. %+.1f %%', pu(1)*sd), ...
+            sprintf('corrected %+.1f %%', pc(1)*sd), ...
+            sprintf('RTM only %+.1f %%', pm(1)*sd)}, 'Units','normalized', ...
+            'VerticalAlignment','top', 'BackgroundColor', [1 1 1 .85], 'EdgeColor', [.7 .7 .7]);
         rows(end+1,:) = {hemi(h), string(f), n, mean(x), sd, pu(1), pc(1), pm(1), ...
             pu(1)*sd, pc(1)*sd, pm(1)*sd, r_u, r_c}; %#ok<SAGROW>
         xlim(xr{k}); ylim(YL);
         xlabel(sprintf('%s [%s]', name{k}, unit{k}));
-        if k == 1, ylabel(sprintf('%s (%d pixels)\nopen-water SIC [%%]', hn(h), n), 'FontWeight','bold'); end
-        if h == 1 && k == numel(inp), legend('Location','northeast','FontSize',8); end
+        if k == 1, ylabel('open-water SIC [%]'); end
+        title(hn(h));
+        if h == 1 && k == numel(inp), legend('Location','northeast'); end
     end
 end
-title(tl, {'Task 2 with the real data: SIC of the open-water tie-point pixels vs. one ERA5 input, 1-27 Feb 1973', ...
-    'grey dots = SIC without correction (subsample); lines = bin means of all pixels; orange = RTM prediction from this input alone (pixel \theta, others at the mean)', ...
-    'Ideal after the correction: flat at 0. L is not corrected (Kolbe et al. 2024), so its slope remains. Data slopes mix correlated inputs.'}, ...
-    'FontWeight','bold');
+% caption text (report): see the header of this file; box = slope x 1 sigma of the input for the three lines.
+report_style(fig);
 exportgraphics(fig, fullfile('output','B1f_scatter_ow.png'), 'Resolution', 140);
 
 T = cell2table(rows, 'VariableNames', {'hemi','input','n','x_mean','x_sigma', ...

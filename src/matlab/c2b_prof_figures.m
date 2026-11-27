@@ -12,7 +12,7 @@ D = load(fullfile('output', 'C2_results.mat'));
 od = 'output';
 g = D.g; n = D.n; Re = D.Re;
 book = {'SP-489 (Parkinson et al. 1987)', 'SP-459 (Zwally et al. 1983)'}; bshort = {'SP-489', 'SP-459'};
-latc = [50 -55];                                            % plotted region (Antarctic ice lies south of 55 S)
+latc = [50 -50];                                            % plotted region: |lat| >= 50 (plot rule 8)
 lim = 2*Re*tand((90 - abs(latc))/2);
 
 blue = hex2rgb_({'#cde2fb','#b7d3f6','#9ec5f4','#86b6ef','#6da7ec','#5598e7','#3987e5','#2a78d6','#256abf','#1c5cab','#184f95','#104281','#0d366b'});
@@ -34,51 +34,50 @@ for h = 1:2
 end
 
 %% figure 1: maps
-f = figure('Visible', 'off', 'Position', [0 0 2000 1080], 'Color', 'w');
+f = figure('Visible', 'off', 'Position', [0 0 2900 1900], 'Color', 'w');
 tl = tiledlayout(f, 2, 4, 'TileSpacing', 'compact', 'Padding', 'compact');
 for h = 1:2
     s = D.R(h).st; SIC = D.SICh(:,:,h); cl = D.CLS(:,:,h); land = D.landO(:,:,h) | cl == 3;
+    out50 = abs(D.LATh{h}) < 50;                            % plot rule 8: nothing outside |lat| = 50 deg
+    [Us, Vs] = meshgrid(gs{h}, gs{h}); sc = SCAN{h}; o5 = hypot(Us, Vs) > lim(h);
+    for ch = 1:3, x = sc(:,:,ch); x(o5) = 1; sc(:,:,ch) = x; end
     % (a) scan
-    ax = nexttile; image(ax, gs{h}, gs{h}, SCAN{h}); set(ax, 'YDir', 'normal'); hold(ax, 'on');
-    finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, original map (scan)', book{h}), 'FontWeight', 'normal', 'FontSize', fs);
+    ax = nexttile; image(ax, gs{h}, gs{h}, sc); set(ax, 'YDir', 'normal'); hold(ax, 'on');
+    finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, %s scan', D.hname{h}, bshort{h}));
     % (b) book classified
-    ax = nexttile; Zb = s.midB/100; Zb(Zb == 0) = NaN;
-    rgb = sicrgb(Zb, cm, water); rgb = paint(rgb, ~s.common, nocomp); rgb = paint(rgb, land, landc);
+    ax = nexttile; Zb = s.midB/100;
+    rgb = jetrgb(Zb); rgb = paint(rgb, ~s.common, nocomp); rgb = paint(rgb, land, landc); rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); hold(ax, 'on');
-    finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, read from the colours', bshort{h}), 'FontWeight', 'normal', 'FontSize', fs);
+    finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, %s', D.hname{h}, bshort{h}));
     % (c) this work
-    ax = nexttile; Z = SIC; Z(SIC < 0.15) = NaN;
-    rgb = sicrgb(Z, cm, water); rgb = paint(rgb, ~s.common, nocomp); rgb = paint(rgb, land, landc);
+    ax = nexttile; Z = SIC; Z(SIC < 0.15) = 0;
+    rgb = jetrgb(Z); rgb = paint(rgb, ~s.common, nocomp); rgb = paint(rgb, land, landc); rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); hold(ax, 'on');
-    finish(ax, Re, h, lim(h), latc(h)); title(ax, 'This work, mean SIC Feb 1973', 'FontWeight', 'normal', 'FontSize', fs);
+    finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, this work', D.hname{h}));
     if h == 2
-        colormap(ax, cm); clim(ax, [15 100]); cb = colorbar(ax, 'southoutside'); cb.Label.String = 'sea ice concentration [%]';
-        cb.FontSize = fs - 1;
+        colormap(ax, jet(256)); clim(ax, [0 100]); cb = colorbar(ax, 'southoutside'); cb.Label.String = 'SIC [%]';
     end
     % (d) agreement
     ax = nexttile; rgb = repmat(reshape(nocomp, 1, 1, 3), n, n);
     for j = 1:4, rgb = paint(rgb, s.agr == j, ccA(j, :)); end
-    rgb = paint(rgb, land, landc);
+    rgb = paint(rgb, land, landc); rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); hold(ax, 'on');
     for k = 1:numel(D.R(h).edge_book), pl = ll2uv_(D.R(h).edge_book{k}, h, Re); plot(ax, pl(:,1), pl(:,2), '-', 'Color', '#b8400f', 'LineWidth', 1.4); end
     for k = 1:numel(D.R(h).edge_ours), pl = ll2uv_(D.R(h).edge_ours{k}, h, Re); plot(ax, pl(:,1), pl(:,2), '-', 'Color', ink, 'LineWidth', 0.8); end
     finish(ax, Re, h, lim(h), latc(h));
-    title(ax, sprintf('Agreement ice / water: %.1f %%', s.agree_pct), 'FontWeight', 'bold', 'FontSize', fs);
+    title(ax, sprintf('%s, agreement %.1f %%', D.hname{h}, s.agree_pct));
     hh = gobjects(5, 1);
-    nm = {sprintf('ice in both (%.2f)', s.both_ice), sprintf('ice only this work (%.2f)', s.only_ours), ...
-          sprintf('ice only %s (%.2f)', bshort{h}, s.only_book), ['15 % edge ' bshort{h}], '15 % edge this work'};
+    nm = {sprintf('ice in both (%.2f)', s.both_ice), sprintf('only this work (%.2f)', s.only_ours), ...
+          sprintf('only %s (%.2f)', bshort{h}, s.only_book), ['edge ' bshort{h}], 'edge this work'};
     for j = 1:3, hh(j) = plot(ax, nan, nan, 's', 'MarkerFaceColor', ccA(j, :), 'MarkerEdgeColor', 'none', 'MarkerSize', 10); end
     hh(4) = plot(ax, nan, nan, '-', 'Color', '#b8400f', 'LineWidth', 1.4); hh(5) = plot(ax, nan, nan, '-', 'Color', ink, 'LineWidth', 0.8);
-    lg = legend(ax, hh, nm, 'Location', 'southoutside', 'Box', 'off', 'NumColumns', 2, 'FontSize', fs - 2);
+    lg = legend(ax, hh, nm, 'Location', 'southoutside', 'Box', 'off', 'NumColumns', 1);
     title(lg, 'areas in 10^6 km^2', 'FontWeight', 'normal');
 end
-% row labels
-for h = 1:2
-    ax = nexttile(tl, 4*(h - 1) + 1);
-    text(ax, -1.16*lim(h), 0, D.hname{h}, 'Rotation', 90, 'HorizontalAlignment', 'center', 'FontSize', fs + 4, 'FontWeight', 'bold');
-end
-title(tl, 'February 1973 monthly mean: ESMR (this work) vs. NASA atlas maps', 'FontSize', fs + 4, 'FontWeight', 'bold');
-subtitle(tl, 'White: open water (< 15 %).  Grey: land.  Light grey: not compared (no data, or ocean in only one of the two maps).', 'FontSize', fs - 1);
+% caption (report): February 1973 monthly mean, ESMR (this work) vs. NASA atlas maps (SP-489 Arctic, SP-459 Antarctic):
+% atlas scan, atlas read from the colours, this work (SIC < 15 % shown as 0), agreement with both 15 % edges.
+% Grey: land. Light grey: not compared (no data, or ocean in only one of the two maps).
+report_style(f);
 exportgraphics(f, fullfile(od, 'C2b_maps.png'), 'Resolution', 150); close(f);
 
 %% figure 2: difference map + histogram
@@ -160,6 +159,12 @@ for k = 1:numel(bb)
     text(ax, bb(k).XEndPoints, bb(k).YEndPoints, compose(fmt, bb(k).YData), 'HorizontalAlignment', 'center', ...
         'VerticalAlignment', 'bottom', 'FontSize', fs - 2);
 end
+end
+function rgb = jetrgb(Z)
+% SIC (0-1) -> jet RGB (plot rule 3); NaN -> white
+cm = jet(101); i = round(Z*100) + 1; ok = ~isnan(i); i = min(max(i, 1), 101);
+rgb = ones([size(Z) 3]);
+for ch = 1:3, x = rgb(:,:,ch); c = cm(:, ch); x(ok) = c(i(ok)); rgb(:,:,ch) = x; end
 end
 function rgb = sicrgb(Z, cm, water)
 i = round((Z - 0.15)/0.85*(size(cm, 1) - 1)) + 1; ok = ~isnan(i); i = min(max(i, 1), size(cm, 1));

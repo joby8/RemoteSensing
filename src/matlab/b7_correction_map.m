@@ -107,10 +107,9 @@ writetable(R, fullfile('output','B7_regions.csv'));
 disp(R);
 
 %% figure
-fig = figure('Visible','off','Color','w','Position',[50 50 1600 1050]);
+fig = figure('Visible','off','Color','w','Position',[50 50 2200 1450]);
 tl = tiledlayout(fig, 2, 3, 'TileSpacing','compact','Padding','compact');
 cen = (edges(1:end-1) + edges(2:end)) / 2 / 1000;     % 1000 km
-bwr = diverging(256);
 catc = [0.12 0.47 0.71; 0.85 0.37 0.01; 0.46 0.44 0.70; 0.75 0.10 0.30];
 names = ["Arctic","Antarctic"];
 for h = 1:2
@@ -129,17 +128,19 @@ for h = 1:2
         image(ax, cen, cen, repmat(0.62, [size(land) 3]), 'AlphaData', double(land));   % land grey
         set(ax, 'YDir', 'normal'); axis(ax, 'equal'); xlim(ax, [-4.5 4.5]); ylim(ax, [-4.5 4.5]);
         rings(ax);
-        if p == 1, colormap(ax, bwr); clim(ax, [-8 8]); cb = colorbar(ax); cb.Label.String = '\DeltaSIC [%]';
-        elseif p == 2, colormap(ax, parula(256)); clim(ax, [0 8]); cb = colorbar(ax); cb.Label.String = 'std [%]';
+        % correction (mean dSIC): red-white-blue around 0 (Jo 2026-11-27)
+        if p == 1, colormap(ax, diverging(256)); clim(ax, [-8 8]); cb = colorbar(ax); cb.Label.String = 'mean \DeltaSIC [%]';
+        elseif p == 2, colormap(ax, parula(256)); clim(ax, [0 8]); cb = colorbar(ax); cb.Label.String = 'std of \DeltaSIC [%]';
         else, colormap(ax, catc); clim(ax, [0.5 4.5]); cb = colorbar(ax, 'Ticks', 1:4, 'TickLabels', {'V','W','T_s','T_i'}); cb.Label.String = 'dominant input';
         end
-        title(ax, sprintf('%s: %s', names(h), ttl{p}), 'FontWeight', 'normal', 'FontSize', 11);
+        title(ax, names(h));
         xlabel(ax, 'x [1000 km]'); ylabel(ax, 'y [1000 km]'); box(ax, 'on');
     end
 end
-title(tl, {'Where does the RTM correction change the SIC? 1-27 Feb 1973, A6b method (iteration 2), all ocean pixels |lat| \geq 50°', ...
-    'polar grid 50 km, cells with < 20 pixels blank, land (ERA5) grey, circles every 10° latitude, 0° longitude at the bottom (Arctic) / top (Antarctic)'}, ...
-    'FontSize', 12);
+% caption (report): where the RTM correction changes the SIC, 1-27 Feb 1973, A6b (iteration 2), all ocean pixels
+% |lat| >= 50 deg; columns: mean dSIC = corrected - uncorrected, its std over the month, input with the largest mean
+% share of the correction; polar grid 50 km, cells with < 20 pixels blank, land (ERA5) grey, circles every 10 deg.
+report_style(fig);
 exportgraphics(fig, fullfile('output','B7_correction_map.png'), 'Resolution', 150);
 fprintf('saved output/B7_correction_map.png, output/B7_regions.csv\n');
 

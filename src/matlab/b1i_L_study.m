@@ -82,7 +82,7 @@ end
 
 % ---------------------------------------------------------------- figure
 cU = [0.45 0.45 0.45]; cB = [0.00 0.45 0.74]; cA = [0.85 0.33 0.10];
-fig = figure('Visible','off','Color','w','Position',[100 100 1500 820]);
+fig = figure('Visible','off','Color','w','Position',[100 100 2300 1300]);
 tl = tiledlayout(2, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
 hname = ["Arctic", "Antarctic"];
 for h = 1:2
@@ -93,8 +93,8 @@ for h = 1:2
     plot(dn, s.w_std_u, '-o', 'Color', cU, 'MarkerFaceColor', cU, 'MarkerSize', 4, 'LineWidth', 1.2);
     plot(dn, s.w_std_meanL, '-o', 'Color', cB, 'MarkerFaceColor', cB, 'MarkerSize', 4, 'LineWidth', 1.6);
     plot(dn, s.w_std_pixL, '-o', 'Color', cA, 'MarkerFaceColor', cA, 'MarkerSize', 4, 'LineWidth', 1.6);
-    xlim([0.5 27.5]); xlabel('day of February 1973'); ylabel('std of open-water SIC [%]');
-    title(sprintf('%s: open-water noise per day', hname(h)), 'FontWeight', 'normal');
+    xlim([0.5 27.5]); xlabel('day of February 1973'); ylabel('std of SIC [%]');
+    title(hname(h));
     legend({sprintf('uncorrected (%.1f %%)', mean(s.w_std_u)), sprintf('mean L (%.1f %%)', mean(s.w_std_meanL)), ...
             sprintf('per-pixel L (%.1f %%)', mean(s.w_std_pixL))}, 'Location', 'northwest', 'Box', 'off');
     yl = ylim; ylim([0 yl(2) * 1.25]);
@@ -105,8 +105,8 @@ for h = 1:2
     histogram(100*H(h).sb, e, 'Normalization', 'pdf', 'DisplayStyle', 'stairs', 'EdgeColor', cB, 'LineWidth', 1.6);
     histogram(100*H(h).sa, e, 'Normalization', 'pdf', 'DisplayStyle', 'stairs', 'EdgeColor', cA, 'LineWidth', 1.6);
     xline(0, ':k');
-    xlabel('open-water SIC [%]'); ylabel('probability density [1/%]');
-    title(sprintf('%s: SIC of all open-water tie-point pixels', hname(h)), 'FontWeight', 'normal');
+    xlabel('open-water SIC [%]'); ylabel('density [1/%]');
+    title(hname(h));
     legend({'uncorrected', 'mean L', 'per-pixel L'}, 'Location', 'northeast', 'Box', 'off');
     xlim([-40 60]);
     % (3) SIC per L bin: per-pixel L over-corrects cloudy pixels
@@ -121,13 +121,14 @@ for h = 1:2
     plot(Lc, mu, '-o', 'Color', cU, 'MarkerFaceColor', cU, 'MarkerSize', 4, 'LineWidth', 1.2);
     plot(Lc, mb, '-o', 'Color', cB, 'MarkerFaceColor', cB, 'MarkerSize', 4, 'LineWidth', 1.6);
     plot(Lc, ma, '-o', 'Color', cA, 'MarkerFaceColor', cA, 'MarkerSize', 4, 'LineWidth', 1.6);
-    xlabel('cloud liquid water L = tcw - tcwv [kg/m^2]'); ylabel('mean open-water SIC in L bin [%]');
-    title(sprintf('%s: bias vs. cloud liquid water (ideal: 0)', hname(h)), 'FontWeight', 'normal');
+    xlabel('cloud liquid water L [kg/m^2]'); ylabel('mean SIC [%]');
+    title(hname(h));
     legend({'', 'uncorrected', 'mean L', 'per-pixel L'}, 'Location', 'southwest', 'Box', 'off');
     xlim([0 0.8]);
 end
-title(tl, {'L study (Task 2): cloud liquid water as mean value vs. per-pixel ERA5 value in the 2nd iteration, 1-27 Feb 1973', ...
-    'open-water tie-point pixels; daily tie points per hemisphere; numbers in the legend = monthly mean of the daily std'}, 'FontSize', 12);
+% caption (report): L study, mean L vs. per-pixel ERA5 L in the 2nd iteration, open-water tie-point pixels, 1-27 Feb
+% 1973; columns: daily std, SIC histogram, mean SIC per L bin (ideal 0); legend numbers = monthly mean of the daily std.
+report_style(fig);
 exportgraphics(fig, fullfile('output', 'B1i_L_study.png'), 'Resolution', 200);
 close(fig);
 fprintf('saved output/B1i_L_study.csv, output/B1i_L_study.png\n');

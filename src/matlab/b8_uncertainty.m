@@ -109,14 +109,16 @@ writetable(MC, fullfile('output','B8_uncertainty_mean.csv'));
 disp(MC);
 
 %% figure: Arctic top, Antarctic bottom
-fig = figure('Visible','off','Color','w','Position',[50 50 2300 1000]);
+fig = figure('Visible','off','Color','w','Position',[50 50 3200 1250]);
 tl = tiledlayout(fig, 2, 5, 'TileSpacing','compact','Padding','compact');
 gk = g / 1000; names = ["Arctic","Antarctic"];
 ttl = {'mean SIC, corrected (not clipped)', 'algorithm uncertainty (Eq. 18)', 'resampling uncertainty (3x3 max-min)', ...
        'total uncertainty (Eq. 19)', 'total: corrected - uncorrected'};
 fl = {'sic_r','alg_c','res_c','tot_c'};
+cbl = {'SIC [%]', 'algorithm unc. [%]', 'resampling unc. [%]', 'total unc. [%]', '\Delta total unc. [%]'};
+[GX, GY] = meshgrid(g, g); out50 = hypot(GX, GY) > 2*Re*tand(20);    % outside |lat| = 50 deg (rule 8)
 for h = 1:2
-    few = A(h).nd < 3; land = A(h).nl > A(h).np & few;
+    few = A(h).nd < 3 | out50; land = A(h).nl > A(h).np & few & ~out50;
     for p = 1:5
         ax = nexttile(tl); hold(ax, 'on');
         if p < 5, z = A(h).(fl{p}) ./ A(h).nd; else, z = (A(h).tot_c - A(h).tot_u) ./ A(h).nd; end
@@ -125,17 +127,19 @@ for h = 1:2
         image(ax, gk, gk, repmat(0.62, [n n 3]), 'AlphaData', double(land));
         set(ax, 'YDir', 'normal'); axis(ax, 'equal'); xlim(ax, [-4.7 4.7]); ylim(ax, [-4.7 4.7]);
         rings(ax, Re);
-        if p == 5, colormap(ax, diverging(256)); clim(ax, [-5 5]);
-        elseif p == 1, colormap(ax, parula(256)); clim(ax, [-10 110]);   % SIC not clipped (Tonboe 2026-11-24)
+        if p == 5, colormap(ax, diverging(256)); clim(ax, [-5 5]);   % corrected - uncorrected: red-white-blue
+        elseif p == 1, colormap(ax, jet(256)); clim(ax, [-10 110]);      % SIC not clipped (Tonboe 2026-11-24)
         else, colormap(ax, parula(256)); clim(ax, [0 30]); end
-        cb = colorbar(ax); cb.Label.String = '% SIC';
-        title(ax, sprintf('%s: %s', names(h), ttl{p}), 'FontWeight', 'normal', 'FontSize', 11);
+        cb = colorbar(ax); cb.Label.String = cbl{p};
+        title(ax, names(h));
         xlabel(ax, 'x [1000 km]'); ylabel(ax, 'y [1000 km]'); box(ax, 'on');
     end
 end
-title(tl, {'SIC uncertainty as in Kolbe et al. (2024) Sect. 4.2, corrected data (A6b, iteration 2), monthly mean of the daily values 1-27 Feb 1973', ...
-    'daily 30 km polar-stereographic grid (as C2 / globe daily grid mean), daily tie-point std; cells with data on < 3 days blank, land (ERA5) grey, circles every 10° latitude'}, ...
-    'FontSize', 12);
+% caption (report): SIC uncertainty as in Kolbe et al. (2024) Sect. 4.2, corrected data (A6b, iteration 2), monthly
+% mean of the daily values 1-27 Feb 1973; columns: mean SIC (corrected, not clipped), algorithm uncertainty (Eq. 18),
+% resampling uncertainty (3x3 max-min), total uncertainty (Eq. 19), total corrected - uncorrected; 30 km grid,
+% cells with data on < 3 days blank, land (ERA5) grey, circles every 10 deg latitude.
+report_style(fig);
 exportgraphics(fig, fullfile('output','B8_uncertainty_map.png'), 'Resolution', 150);
 fprintf('saved output/B8_uncertainty_map.png and CSVs\n');
 

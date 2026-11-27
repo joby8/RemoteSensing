@@ -79,10 +79,9 @@ end
 % ---- figure: rows Arctic (top) / Antarctic (bottom), columns water / ice ----
 cols = struct('V', [0.00 0.45 0.74], 'W', [0.85 0.33 0.10], 'Ts', [0.49 0.18 0.56], 'Ti', [0.64 0.08 0.18]);
 show  = [{'none','all'}, strcat('without_', inp)];
-names = ["no RTM correction", "full correction (V, W, Ts, Ti)", ...
-         "without V (water vapour)", "without W (wind)", "without Ts (SST)", "without Ti (ice temp.)"];
+names = ["no correction", "full correction", "without V", "without W", "without T_s", "without T_i"];
 hn = ["Arctic","Antarctic"]; cn = ["water tie points","ice tie points"];
-fig = figure('Visible','off','Color','w','Position',[100 100 1500 900]);
+fig = figure('Visible','off','Color','w','Position',[100 100 2000 1300]);
 tl = tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
 for h = 1:2
     for t = 1:2
@@ -93,21 +92,22 @@ for h = 1:2
             if k == 1, cc = [.6 .6 .6]; elseif k == 2, cc = [.15 .15 .15]; else, cc = cols.(inp{k-2}); end
             barh(k, v(k), 0.7, 'FaceColor', cc, 'EdgeColor', 'none');
             if k == 2
-                lab = sprintf('%.1f %%', v(k));
+                lab = sprintf('%.1f', v(k));
             else
-                lab = sprintf('%.1f %%  (%+.2f)', v(k), v(k) - full);
+                lab = sprintf('%.1f (%+.2f)', v(k), v(k) - full);
             end
-            text(v(k) + 0.01*max(v), k, lab, 'VerticalAlignment','middle', 'FontSize', 10);
+            text(v(k) + 0.01*max(v), k, lab, 'VerticalAlignment','middle');
         end
         xline(full, '--', 'Color', [.15 .15 .15], 'HandleVisibility','off');
-        set(gca, 'YDir','reverse', 'YTick', 1:numel(show), 'YTickLabel', names, 'FontSize', 10);
-        xlim([0 max(v)*1.25]);
-        xlabel('std of SIC [%] (mean of the daily values)');
-        title(sprintf('%s: %s', hn(h), cn(t)));
+        set(gca, 'YDir','reverse', 'YTick', 1:numel(show), 'YTickLabel', names);
+        xlim([0 max(v)*1.6]);
+        xlabel('std of SIC [%]');
+        title(sprintf('%s, %s', hn(h), cn(t)));
     end
 end
-title(tl, {'Task 2: exclusion test - correction with one ERA5 input left out (1-27 Feb 1973)', ...
-    'number in brackets = increase of the std compared with the full correction; L is never corrected'}, 'FontWeight','bold');
+% caption (report): Task 2 exclusion test, correction with one ERA5 input left out, 1-27 Feb 1973; std = mean of
+% the daily values; number in brackets = increase of the std compared with the full correction; L is never corrected.
+report_style(fig);
 exportgraphics(fig, fullfile('output','B1c_exclusion.png'), 'Resolution', 150);
 fprintf('saved output/B1c_exclusion.csv, output/B1c_exclusion.png\n');
 

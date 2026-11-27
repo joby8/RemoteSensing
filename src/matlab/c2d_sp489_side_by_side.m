@@ -36,12 +36,15 @@ m = inR & lo_; out(m, :) = repmat(landC, sum(m), 1);
 out = uint8(reshape(out, H, W, 3));
 
 %% figure
-f = figure('Visible', 'off', 'Position', [0 0 1500 790], 'Color', 'w');
+f = figure('Visible', 'off', 'Position', [0 0 1800 950], 'Color', 'w');
 tiledlayout(f, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-nexttile; image(img); axis image off; title('NASA SP-489, Fig. 4-19a: February 1973 (Parkinson et al. 1987)', 'FontWeight', 'normal');
+nexttile; image(img); axis image off; title('Arctic, SP-489 (Parkinson et al. 1987)');
 nexttile; image(out); axis image off; hold on; grat(A, t, [0.15 0.15 0.15]); xlim([0.5 W + 0.5]); ylim([0.5 H + 0.5]);
-title('This work: mean SIC February 1973 (A6b, ERA5-corrected), same colour classes', 'FontWeight', 'normal');
-text(W - 20, 60, {'white = no data', 'dark grey = land (ERA5)'}, 'HorizontalAlignment', 'right', 'FontSize', 9, 'Color', [0.32 0.32 0.31]);
+title('Arctic, this work');
+% caption (report): left NASA SP-489 Fig. 4-19a, February 1973; right this work, mean SIC February 1973 (A6b, ERA5-
+% corrected) in the same colour classes; white = no data, dark grey = land (ERA5). Atlas colours kept on purpose
+% (exception to plot rule 3: the comparison needs the same classes).
+report_style(f);
 exportgraphics(f, fullfile('output', 'C2_sp489_side_by_side.png'), 'Resolution', 150); close(f);
 fprintf('saved output/C2_sp489_side_by_side.png\n');
 

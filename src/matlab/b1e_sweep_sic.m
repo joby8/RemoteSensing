@@ -30,7 +30,7 @@ surf = ["water","ice"];
 shade = [0.45 0.72 1.00];                     % lighter -> darker with theta
 YL = [-45 45];                                % % SIC, same in every panel
 
-fig = figure('Visible','off','Color','w','Position',[50 50 2000 850]);
+fig = figure('Visible','off','Color','w','Position',[50 50 3200 1700]);
 tl = tiledlayout(2, numel(inp), 'TileSpacing','compact','Padding','compact');
 rows = {};
 for h = 1:2
@@ -89,22 +89,25 @@ for h = 1:2
             'BackgroundColor', [1 1 1 .85], 'EdgeColor', [.7 .7 .7]);
         xlim([x(1) x(end)]);
         xlabel(sprintf('%s [%s]', name{k}, unit{k}));
-        if k == 1, ylabel(sprintf('%s\n\\DeltaSIC vs. mean state [%%]', hn(h)), 'FontWeight','bold'); end
+        if k == 1, ylabel('\DeltaSIC [%]'); end
+        title(sprintf('%s, %s', hn(h), regexprep(inp{k}, '^T(.)', 'T_$1')));
         yyaxis right
         ylim(YL / k2s);
         set(gca, 'YColor', [.35 .35 .35]);
-        if k == numel(inp), ylabel(sprintf('\\DeltaT_B [K]  (1 %% SIC = %.2f K)', contrast/100)); end
+        if k == numel(inp), ylabel('\DeltaT_B [K]'); end
         yyaxis left
         set(gca, 'YColor', 'k');
         if h == 1 && k == 1
-            legend('Location','northwest','FontSize',8);
+            lg = legend('NumColumns', 6); lg.Layout.Tile = 'south';
         end
     end
 end
-title(tl, {'Task 2: RTM sweep in % SIC - one ERA5 input over its full range, all others at the Feb 1973 mean of the tie-point cluster', ...
-    'solid = water (c = 0), dashed = ice (c = 1); light -> dark = \theta 0°, 30°, 50°; each curve is 0 at the mean of its own cluster; L = 0 in the V, W, T_s, T_i sweeps (L sweep: others at the mean)', ...
-    'white band / grey line / dotted lines = observed 5-95 % range (grey = outside) / mean / \pm1\sigma of the water pixels (T_i: ice pixels); box = SIC change per 1\sigma of that surface''s pixels'}, ...
-    'FontWeight','bold');
+% caption (report): Task 2, RTM sweep in % SIC: one ERA5 input over its full range, all others at the Feb 1973 mean of
+% the tie-point cluster; solid = water (c = 0), dashed = ice (c = 1); light -> dark = theta 0, 30, 50 deg; each curve is
+% 0 at the mean of its own cluster; L = 0 in the V, W, T_s, T_i sweeps; white band / grey line / dotted = observed
+% 5-95 % range / mean / +-1 sigma of the water pixels (T_i: ice pixels); box = SIC change per 1 sigma at 50 deg.
+% right axis: Delta T_B (1 % SIC = contrast/100 K).
+report_style(fig);
 exportgraphics(fig, fullfile('output','B1e_sweep_sic.png'), 'Resolution', 140);
 
 T = cell2table(rows, 'VariableNames', {'hemi','input','surface','theta','x_mean','x_sigma','dTB_1sigma_K','dSIC_1sigma_pct'});

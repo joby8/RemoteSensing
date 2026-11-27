@@ -110,7 +110,7 @@ end
 hn = ["Arctic","Antarctic"];
 cU = [.25 .25 .25]; cC = [0 .45 .74]; cFill = [.72 .85 .96];
 for what = ["std","mean"]
-    fig = figure('Visible','off','Color','w','Position',[50 50 1300 950]);
+    fig = figure('Visible','off','Color','w','Position',[50 50 1800 1300]);
     tl = tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
     for h = 1:2
         for t = 1
@@ -129,7 +129,7 @@ for what = ["std","mean"]
             if what == "std"
                 % area between the curves = noise removed by the RTM correction
                 patch([x(in); flipud(x(in))], [yu(in); flipud(yc(in))], cFill, 'EdgeColor','none', ...
-                    'DisplayName', 'noise removed by the RTM correction');
+                    'DisplayName', 'noise removed');
                 for seg = {L, Rr}
                     g = seg{1};
                     patch([x(g); flipud(x(g))], [yu(g); flipud(yc(g))], cFill, 'FaceAlpha', 0.45, ...
@@ -138,30 +138,27 @@ for what = ["std","mean"]
             end
             % inner swath solid, edge dashed (left and right edge separately, joined to the inner line)
             plot(x(in), yu(in), '-o', 'Color', cU, 'LineWidth', 2.0, 'MarkerSize', 3, 'MarkerFaceColor', cU, ...
-                'DisplayName', 'no RTM correction');
+                'DisplayName', 'no correction');
             plot(x(in), yc(in), '-o', 'Color', cC, 'LineWidth', 2.2, 'MarkerSize', 3, 'MarkerFaceColor', cC, ...
-                'DisplayName', 'with RTM correction');
+                'DisplayName', 'with correction');
             for seg = {L, Rr}
                 g = seg{1};
                 plot(x(g), yu(g), '--o', 'Color', cU, 'LineWidth', 2.0, 'MarkerSize', 3, 'HandleVisibility','off');
                 plot(x(g), yc(g), '--o', 'Color', cC, 'LineWidth', 2.2, 'MarkerSize', 3, 'HandleVisibility','off');
             end
             plot(nan, nan, '--', 'Color', [.3 .3 .3], 'LineWidth', 1.4, ...
-                'DisplayName', 'swath edge cut by Kolbe et al. 2024 (pos. 1-4, 75-78), kept here');
+                'DisplayName', 'swath edge (pos. 1-4, 75-78)');
             xlim([-64.5 64.5]); ylim(yl);
-            xlabel('incidence angle \theta [°]  (negative = left side of the swath)');
+            xlabel('incidence angle \theta [°]');
             if what == "std", ylabel('std of SIC [%]'); else, ylabel('mean SIC [%]'); end
-            title(sprintf('%s: open water (Table 2 ocean pixels)', hn(h)));
-            if h == 1 && t == 1, legend('Location','north','FontSize',9); end
+            title(hn(h));
+            if h == 1 && t == 1, legend('Location','north','NumColumns',2); end
         end
     end
-    if what == "std"
-        title(tl, {'Task 3: std of the open-water SIC vs. incidence angle, 1-27 Feb 1973 (as Kolbe et al. Fig. 5, but in % SIC)', ...
-            'blue area = noise removed by the RTM correction; grey bands / dashed = swath edge (|\theta| > 55.7°), cut by Kolbe et al. 2024, kept here'}, 'FontWeight','bold');
-    else
-        title(tl, {'Task 3 (extra): mean open-water SIC vs. incidence angle, 1-27 Feb 1973', ...
-            'tie point = mean over the whole swath, so a per-angle offset shows an angle dependence of T_B that the correction does not remove'}, 'FontWeight','bold');
-    end
+    % caption (report): std (or mean) of the open-water SIC vs. incidence angle, 1-27 Feb 1973 (as Kolbe et al.
+    % Fig. 5, in % SIC); negative angle = left side of the swath; grey bands / dashed = swath edge |theta| > 55.7 deg,
+    % cut by Kolbe et al. 2024, kept here.
+    report_style(fig);
     exportgraphics(fig, fullfile('output', "B2_" + what + "_vs_angle.png"), 'Resolution', 140);
 end
 fprintf('saved output/B2_angle.csv, output/B2_std_vs_angle.png, output/B2_mean_vs_angle.png\n');
