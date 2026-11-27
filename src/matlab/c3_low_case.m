@@ -8,7 +8,7 @@
 %     SIC_c = (TB + dTB - Tpw_c) / (Tpi_c - Tpw_c)    corrected, daily corrected tie points
 %  SIC is shown raw (not clipped), so the noise over open water stays visible.
 % Run from the project root:  matlab -batch "run('src/matlab/c3_low_case.m')"
-% Outputs: output/C3_low_map.png (map), output/C3_low_transect.png (cut through the core + statistics),
+% Outputs: output/C3_low_era5.png, output/C3_low_sic.png (maps), output/C3_low_transect.png (cut through the core + statistics),
 %          output/C3_low_numbers.csv
 cd(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 addpath(fullfile('src','matlab'));
@@ -57,8 +57,6 @@ win = abs(x - x0) < box_km + 300 & abs(y - y0) < box_km + 300;   % pixels near t
 rows = any(win, 2); X = x(rows, :); Y = y(rows, :);
 sel = @(F) F(rows, :);
 land = sel(o.lsm) > 0.5;
-fig = figure('Visible','off','Color','w','Position',[50 50 2500 1350]);
-tl = tiledlayout(fig, 2, 4, 'TileSpacing','compact','Padding','compact');
 % top row parula; bottom row (open-water SIC anomalies, correction) red-white-blue around 0 (Jo 2026-11-27)
 P = {sel(o.msl), 'pressure [hPa]',          parula(256), [940 1010];
      sel(o.W),   'wind W [m/s]',            parula(256), [0 25];
@@ -68,7 +66,13 @@ P = {sel(o.msl), 'pressure [hPa]',          parula(256), [940 1010];
      sel(sc_s),  'SIC corrected [%]',       diverging(256), [-8 8];
      sel(ds),    '\DeltaSIC [%]',           diverging(256), [-20 20];
      sel(100 * o.dW ./ den), 'wind part of \DeltaSIC [%]', diverging(256), [-20 20]};
+% two figures (Jo 2026-11-27): C3_low_era5 = ERA5 situation (panels 1-4), C3_low_sic = SIC and correction (5-8)
+FN = ["C3_low_era5", "C3_low_sic"];
 for p = 1:size(P, 1)
+    if mod(p, 4) == 1
+        fig = figure('Visible','off','Color','w','Position',[50 50 1250 1150]);
+        tl = tiledlayout(fig, 2, 2, 'TileSpacing','compact','Padding','compact');
+    end
     ax = nexttile(tl); hold(ax, 'on');
     Z = P{p, 1}; if p >= 5, Z(~sel(corr)) = NaN; end
     surface(ax, X, Y, zeros(size(X)), Z, 'EdgeColor', 'none', 'FaceColor', 'flat');
@@ -85,13 +89,18 @@ for p = 1:size(P, 1)
     axis(ax, 'equal'); xlim(ax, x0 + [-1 1]*box_km); ylim(ax, y0 + [-1 1]*box_km);
     set(ax, 'XTick', [], 'YTick', []); box(ax, 'on');
     title(ax, P{p, 2});
+    if mod(p, 4) == 0
+        report_style(fig, 'width', 'full', 'aspect', 0.92);
+        exportgraphics(fig, fullfile('output', FN(p / 4) + ".png"), 'Resolution', 150);
+        close(fig);
+    end
 end
-% caption (report): low-pressure system over open water, 12 Feb 1973 (orbit 0819 UTC), core 942 hPa at 67.4N 4.5W;
+% caption (report), C3_low_era5 and C3_low_sic: low-pressure system over open water, 12 Feb 1973 (orbit 0819 UTC), core 942 hPa at 67.4N 4.5W;
 % black: isobars every 8 hPa (ERA5 msl), red: ERA5 ice edge (siconc = 0.15), x: core, dashed: R_CORE km around the
 % core, magenta: cut of the transect figure; grey: land; window 3000 km, polar projection; SIC panels: open water,
 % 75 km mean; L = tcw - tcwv (not corrected); dSIC = corrected - uncorrected.
-report_style(fig);
-exportgraphics(fig, fullfile('output','C3_low_map.png'), 'Resolution', 150);
+% C3_low_era5: (a) pressure, (b) wind W, (c) vapour V, (d) cloud L; C3_low_sic: (a) SIC uncorrected, (b) corrected,
+% (c) dSIC, (d) wind part of dSIC.
 
 %% figure 2: transect through the core (along track, scan position of the core) + statistics
 j = c0; dd = gcdist(o.lat(:, j), o.lon(:, j), lat0, lon0);
@@ -160,7 +169,7 @@ T.dsic_V = f2(100*o.dV/den); T.dsic_W = f2(100*o.dW/den); T.dsic_Ts = f2(100*o.d
 for v = T.Properties.VariableNames(3:end), T.(v{1}) = round(T.(v{1}), 2); end
 disp(T); writetable(T, fullfile('output','C3_low_numbers.csv'));
 fprintf('tie points N (%s): water %.1f -> %.1f K, ice %.1f -> %.1f K\n', day, tp.water_u, tp.water_c, tp.ice_u, tp.ice_c);
-fprintf('saved output/C3_low_map.png, output/C3_low_transect.png, output/C3_low_numbers.csv\n');
+fprintf('saved output/C3_low_era5.png, C3_low_sic.png, output/C3_low_transect.png, output/C3_low_numbers.csv\n');
 
 %% helpers
 function [x, y] = proj(lat, lon)

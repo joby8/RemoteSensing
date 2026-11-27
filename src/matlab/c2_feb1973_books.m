@@ -299,14 +299,14 @@ for h = 1:2
     hh(4) = plot(ax, nan, nan, '-', 'Color', '#eb6834', 'LineWidth', 1.6); hh(5) = plot(ax, nan, nan, '-', 'Color', ink, 'LineWidth', 0.9);
     nm = [nm, {['edge ' bookname_(h)], 'edge this work (15 %)'}];
     axis(ax, 'image'); axis(ax, 1.12*[-lim lim -lim lim]); axis(ax, 'off');   % margin: lon labels sit outside the map, not on the title
-    legend(ax, hh, nm, 'Location', 'eastoutside', 'Box', 'off');
+    legend(ax, hh, nm, 'Location', 'southoutside', 'Box', 'off');
     title(ax, sprintf('%s, agreement %.1f %%', hname{h}, s.agree_pct));
 end
-ax2 = nexttile(2); colormap(ax2, cmJ); clim(ax2, [0 100]); cb = colorbar(ax2, 'eastoutside'); cb.Label.String = 'SIC [%]';
+ax2 = nexttile(2); colormap(ax2, cmJ); clim(ax2, [0 100]); cb = colorbar(ax2, 'southoutside'); cb.Label.String = 'SIC [%]';
 % caption (report): mean SIC February 1973, this work vs. the atlas (SP-489 Arctic, SP-459 Antarctic, class midpoints),
 % agreement map with both 15 % edges; legend areas in 10^6 km^2; SIC < 15 % shown as 0; coloured = cells that are ocean
 % in both maps (all numbers use these cells), light grey = no data or ocean in one map only, grey = land.
-report_style(f1);
+report_style(f1, 'width', 'full', 'aspect', 1.15);
 exportgraphics(f1, fullfile('output', 'C2_feb1973_maps.png'), 'Resolution', 130);
 
 %% figure 2: our SIC per book class

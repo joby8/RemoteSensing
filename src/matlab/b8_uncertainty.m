@@ -19,7 +19,7 @@
 % Deviations from the paper: daily tie points (paper: 2-weekly); our own 30 km grid (bin mean, no interpolation).
 % Same pixels and method as B7: correct_day.m (A6b, NIT = 2), all corrected pixels |lat| >= 50, 1-27 Feb 1973.
 % Run from the project root:  matlab -batch "run('src/matlab/b8_uncertainty.m')"
-% Outputs: output/B8_uncertainty_map.png, output/B8_uncertainty_pixels.csv (Eq. 17/18 per pixel class and day),
+% Outputs: output/B8_uncertainty_map.png, output/B8_uncertainty_parts.png, output/B8_uncertainty_pixels.csv (Eq. 17/18 per pixel class and day),
 %          output/B8_uncertainty_cells.csv (alg / res / total per grid-cell class and day),
 %          output/B8_uncertainty_mean.csv (mean over the days, cells), output/B8_grid.mat
 cd(fileparts(fileparts(fileparts(mfilename('fullpath')))));
@@ -108,18 +108,19 @@ for v = MC.Properties.VariableNames, if isfloat(MC.(v{1})), MC.(v{1}) = round(MC
 writetable(MC, fullfile('output','B8_uncertainty_mean.csv'));
 disp(MC);
 
-%% figure: Arctic top, Antarctic bottom
-fig = figure('Visible','off','Color','w','Position',[50 50 3200 1250]);
-tl = tiledlayout(fig, 2, 5, 'TileSpacing','compact','Padding','compact');
+%% figures: Arctic top, Antarctic bottom; main part: total uncertainty and its change by the correction,
+%  appendix: the two parts of the total (Jo 2026-11-27). The SIC map itself is shown elsewhere (AX/D maps).
 gk = g / 1000; names = ["Arctic","Antarctic"];
-ttl = {'mean SIC, corrected (not clipped)', 'algorithm uncertainty (Eq. 18)', 'resampling uncertainty (3x3 max-min)', ...
-       'total uncertainty (Eq. 19)', 'total: corrected - uncorrected'};
 fl = {'sic_r','alg_c','res_c','tot_c'};
 cbl = {'SIC [%]', 'algorithm unc. [%]', 'resampling unc. [%]', 'total unc. [%]', '\Delta total unc. [%]'};
 [GX, GY] = meshgrid(g, g); out50 = hypot(GX, GY) > 2*Re*tand(20);    % outside |lat| = 50 deg (rule 8)
+FS = {[4 5], 'B8_uncertainty_map'; [2 3], 'B8_uncertainty_parts'};
+for f = 1:size(FS, 1)
+fig = figure('Visible','off','Color','w','Position',[50 50 1250 1150]);
+tl = tiledlayout(fig, 2, 2, 'TileSpacing','compact','Padding','compact');
 for h = 1:2
     few = A(h).nd < 3 | out50; land = A(h).nl > A(h).np & few & ~out50;
-    for p = 1:5
+    for p = FS{f, 1}
         ax = nexttile(tl); hold(ax, 'on');
         if p < 5, z = A(h).(fl{p}) ./ A(h).nd; else, z = (A(h).tot_c - A(h).tot_u) ./ A(h).nd; end
         z(few) = NaN;
@@ -132,16 +133,22 @@ for h = 1:2
         else, colormap(ax, parula(256)); clim(ax, [0 30]); end
         cb = colorbar(ax); cb.Label.String = cbl{p};
         title(ax, names(h));
-        xlabel(ax, 'x [1000 km]'); ylabel(ax, 'y [1000 km]'); box(ax, 'on');
+        if h == 2, xlabel(ax, 'x [1000 km]'); else, xticklabels(ax, []); end
+        if p == FS{f, 1}(1), ylabel(ax, 'y [1000 km]'); else, yticklabels(ax, []); end
+        box(ax, 'on');
     end
 end
-% caption (report): SIC uncertainty as in Kolbe et al. (2024) Sect. 4.2, corrected data (A6b, iteration 2), monthly
-% mean of the daily values 1-27 Feb 1973; columns: mean SIC (corrected, not clipped), algorithm uncertainty (Eq. 18),
-% resampling uncertainty (3x3 max-min), total uncertainty (Eq. 19), total corrected - uncorrected; 30 km grid,
-% cells with data on < 3 days blank, land (ERA5) grey, circles every 10 deg latitude.
-report_style(fig);
-exportgraphics(fig, fullfile('output','B8_uncertainty_map.png'), 'Resolution', 150);
-fprintf('saved output/B8_uncertainty_map.png and CSVs\n');
+% caption (report), B8_uncertainty_map (main part): SIC uncertainty as in Kolbe et al. (2024) Sect. 4.2, corrected
+% data (A6b, iteration 2), monthly mean of the daily values 1-27 Feb 1973; left: total uncertainty (Eq. 19), right:
+% total uncertainty corrected - uncorrected (blue: the correction lowers it); 30 km grid, cells with data on < 3 days
+% blank, land (ERA5) grey, circles every 10 deg latitude.
+% caption (report), B8_uncertainty_parts (appendix): the two parts of the total uncertainty of B8_uncertainty_map,
+% left: algorithm uncertainty (Eq. 18), right: resampling uncertainty (3x3 max-min); same grid and period.
+report_style(fig, 'width', 'full', 'aspect', 0.92);
+exportgraphics(fig, fullfile('output', [FS{f, 2} '.png']), 'Resolution', 150);
+close(fig);
+end
+fprintf('saved output/B8_uncertainty_map.png, B8_uncertainty_parts.png and CSVs\n');
 
 %% helpers
 function [r, q, ok] = cellidx(h, lat, lon, Re, L, dx, n)

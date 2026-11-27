@@ -10,7 +10,7 @@
 %      half of dTB(mean+sigma) - dTB(mean-sigma), V/W/L not below 0)
 % Needs:  output/A6b_pixels.mat, output/A6b_iterative.csv (src/matlab/a6b_iterative.m)
 % Run from the project root:  matlab -batch "run('src/matlab/b1e_sweep_sic.m')"
-% Outputs: output/B1e_sweep_sic.png, output/B1e_sweep_sic.csv (+-1 sigma in % SIC per hemisphere/input/surface/theta)
+% Outputs: output/B1e_sweep_sic_arctic.png, output/B1e_sweep_sic_antarctic.png, output/B1e_sweep_sic.csv (+-1 sigma in % SIC per hemisphere/input/surface/theta)
 cd(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 addpath(fullfile('src','matlab'));
 load(fullfile('output','A6b_pixels.mat'), 'P');
@@ -30,10 +30,11 @@ surf = ["water","ice"];
 shade = [0.45 0.72 1.00];                     % lighter -> darker with theta
 YL = [-45 45];                                % % SIC, same in every panel
 
-fig = figure('Visible','off','Color','w','Position',[50 50 3200 1700]);
-tl = tiledlayout(2, numel(inp), 'TileSpacing','compact','Padding','compact');
 rows = {};
+fn = ["B1e_sweep_sic_arctic", "B1e_sweep_sic_antarctic"];   % one figure per hemisphere (Antarctic: main part)
 for h = 1:2
+fig = figure('Visible','off','Color','w','Position',[50 50 1250 950]);
+tl = tiledlayout(2, 3, 'TileSpacing','compact','Padding','compact');
     sel = [P.hemi] == hemi(h) & [P.day] ~= "0228";
     W_ = pool(P(sel & [P.cls] == 1)); I_ = pool(P(sel & [P.cls] == 2));
     I_.Ts(isnan(I_.Ts)) = 271.35;
@@ -85,35 +86,35 @@ for h = 1:2
         end
         if isempty(txt), txt = "both: < 0.1 %"; end
         text(0.97, 0.04, ["1\sigma at \theta = 50°:"; txt(:)], 'Units','normalized', ...
-            'HorizontalAlignment','right', 'VerticalAlignment','bottom', 'FontSize', 9, ...
+            'HorizontalAlignment','right', 'VerticalAlignment','bottom', ...
             'BackgroundColor', [1 1 1 .85], 'EdgeColor', [.7 .7 .7]);
         xlim([x(1) x(end)]);
         xlabel(sprintf('%s [%s]', name{k}, unit{k}));
-        if k == 1, ylabel('\DeltaSIC [%]'); end
-        title(sprintf('%s, %s', hn(h), regexprep(inp{k}, '^T(.)', 'T_$1')));
+        if any(k == [1 4]), ylabel('\DeltaSIC [%]'); else, yticklabels([]); end
+        title(regexprep(inp{k}, '^T(.)', 'T_$1'));
         yyaxis right
         ylim(YL / k2s);
         set(gca, 'YColor', [.35 .35 .35]);
-        if k == numel(inp), ylabel('\DeltaT_B [K]'); end
+        if any(k == [3 5]), ylabel('\DeltaT_B [K]'); else, yticklabels([]); end
         yyaxis left
         set(gca, 'YColor', 'k');
-        if h == 1 && k == 1
-            lg = legend('NumColumns', 6); lg.Layout.Tile = 'south';
+        if k == 1
+            lg = legend('NumColumns', 1); lg.Layout.Tile = 6;
         end
     end
+% caption (report): Task 2, RTM sweep in % SIC, Antarctic (main part; Arctic: appendix). One ERA5 input over its full
+% range, all others at the Feb 1973 mean of the tie-point cluster; solid = water (c = 0), dashed = ice (c = 1);
+% light -> dark = theta 0, 30, 50 deg; each curve is 0 at the mean of its own cluster; L = 0 in the V, W, T_s, T_i
+% sweeps; white band / grey line / dotted = observed 5-95 % range / mean / +-1 sigma of the water pixels (T_i: ice
+% pixels); box = SIC change per 1 sigma at theta = 50 deg; right axis: the same in Delta T_B.
+report_style(fig, 'width', 'full', 'aspect', 0.78);
+exportgraphics(fig, fullfile('output', fn(h) + ".png"), 'Resolution', 150);
+close(fig);
 end
-% caption (report): Task 2, RTM sweep in % SIC: one ERA5 input over its full range, all others at the Feb 1973 mean of
-% the tie-point cluster; solid = water (c = 0), dashed = ice (c = 1); light -> dark = theta 0, 30, 50 deg; each curve is
-% 0 at the mean of its own cluster; L = 0 in the V, W, T_s, T_i sweeps; white band / grey line / dotted = observed
-% 5-95 % range / mean / +-1 sigma of the water pixels (T_i: ice pixels); box = SIC change per 1 sigma at 50 deg.
-% right axis: Delta T_B (1 % SIC = contrast/100 K).
-report_style(fig);
-exportgraphics(fig, fullfile('output','B1e_sweep_sic.png'), 'Resolution', 140);
-
 T = cell2table(rows, 'VariableNames', {'hemi','input','surface','theta','x_mean','x_sigma','dTB_1sigma_K','dSIC_1sigma_pct'});
 writetable(T, fullfile('output','B1e_sweep_sic.csv'));
 disp(T(T.theta == 50 & abs(T.dSIC_1sigma_pct) >= 0.05, :))
-fprintf('saved output/B1e_sweep_sic.png, output/B1e_sweep_sic.csv\n');
+fprintf('saved output/B1e_sweep_sic_arctic.png, _antarctic.png, output/B1e_sweep_sic.csv\n');
 
 % ---------------------------------------------------------------------------
 function s = pool(p)

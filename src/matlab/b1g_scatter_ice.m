@@ -54,6 +54,7 @@ for h = 1:2
         sm = sm - mean(sm) + mean(su);
         nexttile; hold on; grid on; box on
         scatter(x(sub), su(sub), 3, cD, 'filled', 'MarkerFaceAlpha', .35, 'HandleVisibility','off');
+        scatter(nan, nan, 60, cD, 'filled', 'DisplayName', 'pixel, no correction');   % legend marker (larger)
         ed = linspace(prctile(x, 1), prctile(x, 99), nb + 1);
         bi = discretize(x, ed); ok = ~isnan(bi);
         cnt = accumarray(bi(ok), 1, [nb 1]);
@@ -62,28 +63,30 @@ for h = 1:2
         mu_c = accumarray(bi(ok), sc(ok), [nb 1]) ./ cnt;
         mu_m = accumarray(bi(ok), sm(ok), [nb 1]) ./ cnt;
         g = cnt >= 200;                                    % only bins with enough pixels
-        plot(xc(g), mu_u(g), '-', 'Color', cU, 'LineWidth', 2, 'DisplayName', 'no correction');
-        plot(xc(g), mu_c(g), '-', 'Color', cC, 'LineWidth', 2.4, 'DisplayName', 'with correction');
-        plot(xc(g), mu_m(g), '--', 'Color', cM, 'LineWidth', 2, 'DisplayName', 'RTM, this input only');
+        plot(xc(g), mu_u(g), '-', 'Color', cU, 'LineWidth', 2, 'DisplayName', 'bin mean, no correction');
+        plot(xc(g), mu_c(g), '-', 'Color', cC, 'LineWidth', 2.4, 'DisplayName', 'bin mean, with correction');
+        plot(xc(g), mu_m(g), '--', 'Color', cM, 'LineWidth', 2, 'DisplayName', 'RTM, only this input varied');
         yline(100, 'k:', 'HandleVisibility','off');
         sd = std(x);
         pu = polyfit(x, su, 1); pc = polyfit(x, sc, 1); pm = polyfit(x, sm, 1);
         cu_ = corrcoef(x, su); cc_ = corrcoef(x, sc); r_u = cu_(1,2); r_c = cc_(1,2);
-        text(0.03, 0.97, {sprintf('no corr. %+.1f %%', pu(1)*sd), ...
-            sprintf('corrected %+.1f %%', pc(1)*sd), ...
-            sprintf('RTM only %+.1f %%', pm(1)*sd)}, 'Units','normalized', ...
-            'VerticalAlignment','top', 'BackgroundColor', [1 1 1 .85], 'EdgeColor', [.7 .7 .7]);
         rows(end+1,:) = {hemi(h), string(f), n, mean(x), sd, std(su), mean(X.c_used), pu(1), pc(1), pm(1), ...
             pu(1)*sd, pc(1)*sd, pm(1)*sd, r_u, r_c}; %#ok<SAGROW>
         xlim(prctile(x, [0.5 99.5])); ylim(YL);
         xlabel(sprintf('%s [%s]', name{k}, unit{k}));
         if k == 1, ylabel('ice SIC [%]'); end
-        title(hn(h));
-        if h == 1 && k == numel(inp), legend('Location','southeast'); end
+        if k > 1, yticklabels([]); end
+        title(sprintf('%s, %s', hn(h), regexprep(f, '^T(.)', 'T_$1')));
+        if h == 1 && k == 1, lg = legend('NumColumns', 2); lg.Layout.Tile = 'south'; end
     end
 end
-% caption text (report): see the header of this file; box = slope x 1 sigma of the input for the three lines.
-report_style(fig);
+% caption (report): SIC of the ice tie-point pixels (SIC > 80 % in ERA5, 1-27 Feb 1973) against one ERA5 input at a
+% time, (a)-(c) Arctic, (d)-(f) Antarctic. Grey dots: single pixels without correction (random subsample). Lines: mean
+% in 30 bins of the input (only bins with at least 200 pixels); black: without correction, blue: with RTM correction
+% (ideal: flat at 100 %), orange dashed: SIC change the RTM predicts when only this input varies (others at the cluster
+% mean, shifted to the mean SIC). T_i is not measured but taken from Eq. 15 (0.4 t2m + 0.6 x 272 K). Slope x 1 sigma
+% of each line: output/B1g_scatter_ice.csv.
+report_style(fig, 'width', 'full', 'aspect', 0.85);
 exportgraphics(fig, fullfile('output','B1g_scatter_ice.png'), 'Resolution', 140);
 
 T = cell2table(rows, 'VariableNames', {'hemi','input','n','x_mean','x_sigma','sic_std_u','c_used_mean', ...

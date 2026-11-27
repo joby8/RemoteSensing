@@ -83,7 +83,7 @@ end
 % ---------------------------------------------------------------- figure
 cU = [0.45 0.45 0.45]; cB = [0.00 0.45 0.74]; cA = [0.85 0.33 0.10];
 fig = figure('Visible','off','Color','w','Position',[100 100 2300 1300]);
-tl = tiledlayout(2, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
+tl = tiledlayout(2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 hname = ["Arctic", "Antarctic"];
 for h = 1:2
     s = T(T.hemi == hemi(h) & ok, :);
@@ -98,18 +98,7 @@ for h = 1:2
     legend({sprintf('uncorrected (%.1f %%)', mean(s.w_std_u)), sprintf('mean L (%.1f %%)', mean(s.w_std_meanL)), ...
             sprintf('per-pixel L (%.1f %%)', mean(s.w_std_pixL))}, 'Location', 'northwest', 'Box', 'off');
     yl = ylim; ylim([0 yl(2) * 1.25]);
-    % (2) histogram of open-water SIC
-    ax = nexttile; hold(ax, 'on'); box on; grid on;
-    e = -40:1:60;
-    histogram(100*H(h).su, e, 'Normalization', 'pdf', 'DisplayStyle', 'stairs', 'EdgeColor', cU, 'LineWidth', 1.2);
-    histogram(100*H(h).sb, e, 'Normalization', 'pdf', 'DisplayStyle', 'stairs', 'EdgeColor', cB, 'LineWidth', 1.6);
-    histogram(100*H(h).sa, e, 'Normalization', 'pdf', 'DisplayStyle', 'stairs', 'EdgeColor', cA, 'LineWidth', 1.6);
-    xline(0, ':k');
-    xlabel('open-water SIC [%]'); ylabel('density [1/%]');
-    title(hname(h));
-    legend({'uncorrected', 'mean L', 'per-pixel L'}, 'Location', 'northeast', 'Box', 'off');
-    xlim([-40 60]);
-    % (3) SIC per L bin: per-pixel L over-corrects cloudy pixels
+    % (2) SIC per L bin: per-pixel L over-corrects cloudy pixels
     ax = nexttile; hold(ax, 'on'); box on; grid on;
     Lb = 0:0.05:0.8; Lc = Lb(1:end-1) + 0.025;
     [mu, mb, ma, n] = deal(nan(size(Lc)));
@@ -127,8 +116,9 @@ for h = 1:2
     xlim([0 0.8]);
 end
 % caption (report): L study, mean L vs. per-pixel ERA5 L in the 2nd iteration, open-water tie-point pixels, 1-27 Feb
-% 1973; columns: daily std, SIC histogram, mean SIC per L bin (ideal 0); legend numbers = monthly mean of the daily std.
-report_style(fig);
+% 1973; left: daily std of the open-water SIC, right: mean SIC per L bin (ideal 0); legend numbers = monthly mean of
+% the daily std. (The SIC histogram of the earlier version is dropped, Jo 2026-11-27.)
+report_style(fig, 'width', 'full', 'aspect', 0.8);
 exportgraphics(fig, fullfile('output', 'B1i_L_study.png'), 'Resolution', 200);
 close(fig);
 fprintf('saved output/B1i_L_study.csv, output/B1i_L_study.png\n');

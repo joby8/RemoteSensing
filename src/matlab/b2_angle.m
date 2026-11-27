@@ -119,7 +119,7 @@ for what = ["std","mean"]
             yu = s.(what + "_u"); yc = s.(what + "_c"); x = s.theta; in = ~s.edge;
             % excluded edge: grey band
             yl = [min([yu; yc]) max([yu; yc])]; yl = yl + [-1 1]*0.08*diff(yl);
-            if what == "std", yl = [max(0, floor(min(yc)) - 2), ceil(max(yu)) + 1]; end
+            if what == "std", yl = [floor(2*min(yc))/2 - 0.5, ceil(2*max(yu))/2 + 0.5]; end   % tight: the gap counts, not 0
             for sd = [-1 1]
                 patch(sd*[55.7 64.5 64.5 55.7], [yl(1) yl(1) yl(2) yl(2)], [.92 .92 .92], ...
                     'EdgeColor','none','HandleVisibility','off');
@@ -152,13 +152,13 @@ for what = ["std","mean"]
             xlabel('incidence angle \theta [°]');
             if what == "std", ylabel('std of SIC [%]'); else, ylabel('mean SIC [%]'); end
             title(hn(h));
-            if h == 1 && t == 1, legend('Location','north','NumColumns',2); end
+            if h == 1 && t == 1, lg = legend('NumColumns', 2); lg.Layout.Tile = 'south'; end
         end
     end
     % caption (report): std (or mean) of the open-water SIC vs. incidence angle, 1-27 Feb 1973 (as Kolbe et al.
     % Fig. 5, in % SIC); negative angle = left side of the swath; grey bands / dashed = swath edge |theta| > 55.7 deg,
     % cut by Kolbe et al. 2024, kept here.
-    report_style(fig);
+    report_style(fig, 'width', 'full', 'aspect', 0.85);
     exportgraphics(fig, fullfile('output', "B2_" + what + "_vs_angle.png"), 'Resolution', 140);
 end
 fprintf('saved output/B2_angle.csv, output/B2_std_vs_angle.png, output/B2_mean_vs_angle.png\n');

@@ -96,18 +96,21 @@ for h = 1:2
             else
                 lab = sprintf('%.1f (%+.2f)', v(k), v(k) - full);
             end
-            text(v(k) + 0.01*max(v), k, lab, 'VerticalAlignment','middle');
+            text(v(k) + 0.02, k, lab, 'VerticalAlignment','middle');
         end
         xline(full, '--', 'Color', [.15 .15 .15], 'HandleVisibility','off');
         set(gca, 'YDir','reverse', 'YTick', 1:numel(show), 'YTickLabel', names);
-        xlim([0 max(v)*1.6]);
+        if t == 2, set(gca, 'YTickLabel', []); end
+        % only the differences count: x axis from just below the smallest bar (bars start at the left edge)
+        x0 = floor(min(v) - 0.15 * (max(v) - min(v))); xlim([x0, max(v) + 0.9 * (max(v) - x0)]);
+        set(findobj(gca, 'Type', 'bar'), 'BaseValue', x0);
         xlabel('std of SIC [%]');
         title(sprintf('%s, %s', hn(h), cn(t)));
     end
 end
 % caption (report): Task 2 exclusion test, correction with one ERA5 input left out, 1-27 Feb 1973; std = mean of
 % the daily values; number in brackets = increase of the std compared with the full correction; L is never corrected.
-report_style(fig);
+report_style(fig, 'width', 'full', 'aspect', 0.75);
 exportgraphics(fig, fullfile('output','B1c_exclusion.png'), 'Resolution', 150);
 fprintf('saved output/B1c_exclusion.csv, output/B1c_exclusion.png\n');
 

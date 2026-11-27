@@ -44,7 +44,7 @@ title('Arctic, this work');
 % caption (report): left NASA SP-489 Fig. 4-19a, February 1973; right this work, mean SIC February 1973 (A6b, ERA5-
 % corrected) in the same colour classes; white = no data, dark grey = land (ERA5). Atlas colours kept on purpose
 % (exception to plot rule 3: the comparison needs the same classes).
-report_style(f);
+report_style(f, 'width', 'full');
 exportgraphics(f, fullfile('output', 'C2_sp489_side_by_side.png'), 'Resolution', 150); close(f);
 fprintf('saved output/C2_sp489_side_by_side.png\n');
 

@@ -149,7 +149,7 @@ title('Antarctic, this work');
 % caption (report): left NASA SP-459 Fig. 5-2a, February 1973; right this work, mean SIC February 1973 (A6b, ERA5-
 % corrected) in the same colour classes; white = no data, black = land (ERA5). Atlas colours kept on purpose
 % (exception to plot rules 1 and 3: the comparison needs the same classes).
-report_style(f1);
+report_style(f1, 'width', 'full');
 exportgraphics(f1, fullfile('output', 'C1_sp459_side_by_side.png'), 'Resolution', 150);
 
 %% figure 2: overlay of the SP-459 ice edge on our map + agreement map

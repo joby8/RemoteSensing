@@ -25,8 +25,8 @@ M = {'Tiepoint_Cluster_020273',  'AX1_tiepoint_tb_map',       'tb';
 for k = 1:size(M, 1)
     src = openfig(getfig(M{k, 1}), 'invisible');
     ax0 = findall(src, 'Type', 'axes');
-    fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1250 2000]);
-    pos = {[0.04 0.52 0.70 0.45], [0.04 0.04 0.70 0.45]};          % Arctic top, Antarctic bottom
+    fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 620 1150]);    % half text width (rule 11)
+    pos = {[0.04 0.57 0.92 0.39], [0.04 0.15 0.92 0.39]};          % Arctic top, Antarctic bottom
     isS = arrayfun(@(a) contains(strjoin(cellstr(a.Title.String)), 'Antarctic'), ax0);
     for h = 1:2
         a0 = ax0(isS == (h == 2));
@@ -46,12 +46,13 @@ for k = 1:size(M, 1)
         ax.YDir = 'normal';
         hn = ["Arctic", "Antarctic"]; title(ax, hn(h));
     end
-    cb = colorbar(ax, 'Position', [0.80 0.25 0.035 0.50]);
-    if M{k, 3} == "sic", cb.Label.String = 'SIC [%]'; else, cb.Label.String = 'T_B of the tie-point pixels [K]'; end
+    cb = colorbar(ax, 'southoutside'); cb.Position = [0.12 0.075 0.76 0.022];
+    if M{k, 3} == "sic", cb.Label.String = 'SIC [%]'; else, cb.Label.String = 'T_B [K]'; end
     close(src);
     % caption (report): AX1 T_B of the tie-point pixels (water and ice clusters), 2 Feb 1973;
     %                   AX2/AX3 SIC uncorrected / RTM-corrected, 2 Feb 1973, 0.25 deg grid. Land grey.
     report_style(fig);
+    ax.Position = pos{2};
     exportgraphics(fig, fullfile('output', [M{k, 2} '.png']), 'Resolution', 150);
     close(fig);
     fprintf('saved output/%s.png\n', M{k, 2});
@@ -61,7 +62,7 @@ end
 % AX4: std of SIC per day, Arctic / Antarctic, corrected (solid) / uncorrected (dashed)
 src = openfig(getfig('SIC_Uncorrected_Corrected_Month'), 'invisible');
 L = findall(src, 'Type', 'line'); nm = string({L.DisplayName});
-fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1800 1000]);
+fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1250 700]);
 ax = axes(fig); hold(ax, 'on'); grid(ax, 'on'); box(ax, 'on');
 cA = [0 .45 .74]; cS = [.85 .33 .10];
 spec = {"Arctic Corrected", cA, '-', 'Arctic, corrected'; "Antarctic Corrected", cS, '-', 'Antarctic, corrected';
@@ -82,7 +83,7 @@ close(fig); fprintf('saved output/AX4_sic_std_month.png\n');
 % AX5: std of the tie-point T_B per day, 4 clusters, corrected (solid) / uncorrected (dashed)
 src = openfig(getfig('Tb_over_Tiepoints_Uncorrected_Corrected_Month'), 'invisible');
 L = findall(src, 'Type', 'line');
-fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1800 1000]);
+fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1250 700]);
 ax = axes(fig); hold(ax, 'on'); grid(ax, 'on'); box(ax, 'on');
 cls = {"Arctic Sea Ice", [0 .45 .74], 'Arctic, ice'; "Arctic Ocean", [.30 .75 .93], 'Arctic, water';
        "Antarctic Sea Ice", [.85 .33 .10], 'Antarctic, ice'; "Antarctic Ocean", [.93 .69 .13], 'Antarctic, water'};

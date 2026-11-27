@@ -34,9 +34,11 @@ for h = 1:2
 end
 
 %% figure 1: maps
-f = figure('Visible', 'off', 'Position', [0 0 2900 1900], 'Color', 'w');
-tl = tiledlayout(f, 2, 4, 'TileSpacing', 'compact', 'Padding', 'compact');
+% one figure per hemisphere, 2 x 2 (Jo 2026-11-27): C2b_maps_arctic, C2b_maps_antarctic (both appendix)
+fnm = {'C2b_maps_arctic', 'C2b_maps_antarctic'};
 for h = 1:2
+    f = figure('Visible', 'off', 'Position', [0 0 1250 1400], 'Color', 'w');
+    tl = tiledlayout(f, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
     s = D.R(h).st; SIC = D.SICh(:,:,h); cl = D.CLS(:,:,h); land = D.landO(:,:,h) | cl == 3;
     out50 = abs(D.LATh{h}) < 50;                            % plot rule 8: nothing outside |lat| = 50 deg
     [Us, Vs] = meshgrid(gs{h}, gs{h}); sc = SCAN{h}; o5 = hypot(Us, Vs) > lim(h);
@@ -54,9 +56,7 @@ for h = 1:2
     rgb = jetrgb(Z); rgb = paint(rgb, ~s.common, nocomp); rgb = paint(rgb, land, landc); rgb = paint(rgb, out50, [1 1 1]);
     image(ax, g, g, rgb); set(ax, 'YDir', 'normal'); hold(ax, 'on');
     finish(ax, Re, h, lim(h), latc(h)); title(ax, sprintf('%s, this work', D.hname{h}));
-    if h == 2
-        colormap(ax, jet(256)); clim(ax, [0 100]); cb = colorbar(ax, 'southoutside'); cb.Label.String = 'SIC [%]';
-    end
+    colormap(ax, jet(256)); clim(ax, [0 100]); cb = colorbar(ax, 'southoutside'); cb.Label.String = 'SIC [%]';
     % (d) agreement
     ax = nexttile; rgb = repmat(reshape(nocomp, 1, 1, 3), n, n);
     for j = 1:4, rgb = paint(rgb, s.agr == j, ccA(j, :)); end
@@ -73,12 +73,13 @@ for h = 1:2
     hh(4) = plot(ax, nan, nan, '-', 'Color', '#b8400f', 'LineWidth', 1.4); hh(5) = plot(ax, nan, nan, '-', 'Color', ink, 'LineWidth', 0.8);
     lg = legend(ax, hh, nm, 'Location', 'southoutside', 'Box', 'off', 'NumColumns', 1);
     title(lg, 'areas in 10^6 km^2', 'FontWeight', 'normal');
+    report_style(f, 'width', 'full', 'aspect', 1.12);
+    exportgraphics(f, fullfile(od, [fnm{h} '.png']), 'Resolution', 150); close(f);
 end
 % caption (report): February 1973 monthly mean, ESMR (this work) vs. NASA atlas maps (SP-489 Arctic, SP-459 Antarctic):
 % atlas scan, atlas read from the colours, this work (SIC < 15 % shown as 0), agreement with both 15 % edges.
 % Grey: land. Light grey: not compared (no data, or ocean in only one of the two maps).
-report_style(f);
-exportgraphics(f, fullfile(od, 'C2b_maps.png'), 'Resolution', 150); close(f);
+% One figure per hemisphere: (a) atlas scan, (b) atlas, (c) this work, (d) agreement.
 
 %% figure 2: difference map + histogram
 dcm = interp1([-1 -0.5 0 0.5 1], [0.72 0.27 0.06; 0.96 0.70 0.55; 1 1 1; 0.55 0.72 0.94; 0.05 0.25 0.55], linspace(-1, 1, 101)');
