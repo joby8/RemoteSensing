@@ -7,6 +7,7 @@ title). Captions: `captions.md` (draft, from the `% caption (report)` comments i
 
 | Figure | Folder | Script (branch `jo`, `src/matlab/`) |
 |---|---|---|
+| T1_scan_geometry | main | t1_scan_geometry.m (Theory Fig. 2.1, geometry only, no data) |
 | B1c_exclusion | main | b1c_exclusion.m |
 | B1e_sweep_sic_antarctic / _arctic | main / appendix | b1e_sweep_sic.m |
 | B1f_scatter_ow | main | b1f_scatter_ow.m |

@@ -7,13 +7,15 @@ the scripts. Panel letters match the (a), (b), ... in the figures. All figures a
 
 ## Main part
 
+**T1_scan_geometry** (Theory, Fig. 2.1): Scan geometry of Nimbus 5 ESMR. (a) Incidence angle θ at the ground (provided spos2ia, Earth curvature included) and scan angle α at the satellite for the 78 scan positions; negative = left side of the swath. (b) Footprint size from the beam width (25 km at nadir, broadened by 1/cos α in the scan direction, Sabatini 1972 p. 74) and the slant range; markers: published values 25 km at nadir and 160 × 45 km at the edge (Sabatini 1972 p. 59; Kolbe et al. 2024 p. 1248). (c) Every 5th footprint of the right half of the swath (left half = mirror image; whole swath about 3100 km), drawn to scale; dotted line: sub-satellite track; numbers: incidence angle. No beam looks exactly at nadir (closest ±0.76°).
+
 **B1c_exclusion**: Exclusion test (Task 2). The RTM correction is run with one ERA5 input left out, 1-27 Feb 1973.
 Bars: std of the SIC (mean of the daily values) for the water (left) and ice (right) tie-point pixels, (a, b) Arctic,
 (c, d) Antarctic. Number in brackets: increase of the std compared with the full correction (dashed line). L is never
 corrected.
 
 **B1e_sweep_sic_antarctic**: RTM sweep (Task 2), Antarctic. One ERA5 input is varied over its full range, all others
-stay at the February 1973 mean of the tie-point cluster. Solid: water (c = 0), dashed: ice (c = 1). Light to dark:
+stay at the February 1973 mean of the tie-point cluster. Solid: water (c = 0 %), dashed: ice (c = 100 %). Light to dark:
 incidence angle 0°, 30°, 50°. Each curve is 0 at the mean of its own cluster. L = 0 in the V, W, T_s and T_i sweeps.
 White band: observed 5-95 % range; grey line: mean; dotted: ±1σ of the water pixels (T_i: ice pixels). Box: SIC change
 per 1σ at 50°. Right axis: the same change in ΔT_B. Arctic: Fig. B1e_sweep_sic_arctic (appendix).

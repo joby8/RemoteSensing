@@ -74,6 +74,12 @@
 - [ ] B4 Task 4: recommendation (angle cut-off, which variables, ice side, clouds).
 
 - [ ] B5 Seminar slides (length tbc) · B6 Report.
+  - **Report status (2026-11-28):** Overleaf repo has one tex per chapter (`Chapters/*.tex`, main.tex = only `\input`s); figures/tables in `Figures/tex/`.
+  - [x] Task 2 text (Jo) in LaTeX: 2.4 sensitivity (sweep, per 1σ, Table `tab:B1e_sigma`), 5.2 (exclusion test, real pixels vs. model with Table `tab:B1h_per_sigma`, L study with Table `tab:B1i_L_std`, correction map, summary), 5.3 bridge with B2 numbers, 6.2 and 6.4 paragraphs. Draft and review history: `report_notes/B1_sensitivity_report.md` (2 review rounds on the TODO board).
+  - [x] Decided with Axel: Task 2 methods sit in 5.2 in front of each result, not in 4.4 Methodology.
+  - [ ] 5.2 correction map paragraph is still Claude's draft → Jo to check.
+  - [ ] `bibliography.bib` empty: citations (Kolbe et al. 2024, Tonboe et al. 2022) are plain text, convert to `\cite` once the bib exists.
+  - [ ] Other chapters (intro, theory 2.1–2.3, data, methodology, Task 1, uncertainty, case studies, Task 4, conclusion) still empty or comments only.
 
 ## Decisions and open questions
 
@@ -188,3 +194,6 @@
 - 2026-11-18 · C2 fix: Arctic georeference stretched vertically (wide search window, 696 points, rms 0.64 px); common cells lat ≥ 50 N / ≤ −50 S in C1 and C2 (was −52 S). New: edge agreement N 94.6 % / S 97.2 %, extent N 16.03 vs 15.60, S 5.33 vs 5.23; area 14.66 / 3.36 vs book classes 13.03 / 2.61; mean diff +10.0 / +12.9 points
 - 2026-11-27 · meeting feedback added (to-do list under Phase B, notes under Decisions) · next: B7b 2nd/3rd input map, report text
 - 2026-11-27 · B7b done: Antarctic 2nd input = W in 65 % of cells (westerly belt 50–60° S), Arctic 2nd = V (58 %); figure in `PlotsReport/appendix/`
+- 2026-11-28 · B1 report text, review round 2 (`report_notes/B1_sensitivity_report.md`): new per-σ table (RTM vs data, from B1h CSV), B2 numbers in the 5.3 bridge (nadir 8.7/8.1 → 6.7 %, edge 14.5/13.9 → 9.6/10.1 %), B7 paragraph drafted, B1e caption c = 0 % / 100 % everywhere
+- 2026-11-28 · TODO board (skill) fixed: figure captions editable, "+ Absatz danach", Stelle stays anchored when the paragraph is edited, highlight no longer leaks into the markdown as yellow spans
+- 2026-11-28 · Overleaf: chapters split into `Chapters/*.tex`, Jo's Task 2 text moved to LaTeX (2.4, 5.2, 5.3, 6.2, 6.4) with labels/refs and three new tables; compiles without errors or undefined refs · next: Jo checks the B7 paragraph, bibliography, other chapters, B4 recommendation, seminar slides
