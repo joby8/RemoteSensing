@@ -19,6 +19,20 @@ gk = C2.g / C2.Re;                                  % Axel's maps: stereographic
 [GX, GY] = meshgrid(gk, gk); in50 = hypot(GX, GY) <= 2 * tand(20);
 
 %% maps
+% SIC colour range: full data range (SIC not clipped), one range per hemisphere, the same for AX2 (uncorrected)
+% and AX3 (corrected) (Jo 2026-11-29)
+slim = [inf -inf; inf -inf];
+for nm = ["UncorrectedSIC_020273", "CorrectedSIC_020273"]
+    src = openfig(getfig(char(nm)), 'invisible'); ax0 = findall(src, 'Type', 'axes');
+    for a0 = ax0(:)'
+        h = 1 + contains(strjoin(cellstr(a0.Title.String)), 'Antarctic');
+        c = 100 * findobj(a0, 'Type', 'surface').CData;
+        slim(h, :) = [min(slim(h, 1), min(c(:))) max(slim(h, 2), max(c(:)))];
+    end
+    close(src);
+end
+fprintf('AX2/AX3 SIC range Arctic %.1f to %.1f %%, Antarctic %.1f to %.1f %%\n', slim');
+slim = [floor(slim(:, 1)/10) ceil(slim(:, 2)/10)] * 10;
 M = {'Tiepoint_Cluster_020273',  'AX1_tiepoint_tb_map',       'tb';
      'UncorrectedSIC_020273',    'AX2_sic_uncorrected_map',   'sic';
      'CorrectedSIC_020273',      'AX3_sic_corrected_map',     'sic'};
@@ -26,7 +40,9 @@ for k = 1:size(M, 1)
     src = openfig(getfig(M{k, 1}), 'invisible');
     ax0 = findall(src, 'Type', 'axes');
     fig = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 620 1150]);    % half text width (rule 11)
-    pos = {[0.04 0.57 0.92 0.39], [0.04 0.15 0.92 0.39]};          % Arctic top, Antarctic bottom
+    pos = {[0.04 0.605 0.92 0.355], [0.04 0.105 0.92 0.375]};          % Arctic top, Antarctic bottom
+    cpos = {[0.12 0.565 0.76 0.018], [0.12 0.075 0.76 0.018]};     % one colour bar under each map
+    AX = gobjects(2, 1); CB = gobjects(2, 1);
     isS = arrayfun(@(a) contains(strjoin(cellstr(a.Title.String)), 'Antarctic'), ax0);
     for h = 1:2
         a0 = ax0(isS == (h == 2));
@@ -34,7 +50,7 @@ for k = 1:size(M, 1)
         s = findobj(ax, 'Type', 'surface');
         if M{k, 3} == "sic"
             s.CData = 100 * s.CData;                                   % rule 2: SIC in %
-            colormap(ax, jet(256)); clim(ax, [-10 110]);               % rule 3, same range as B8
+            colormap(ax, jet(256)); clim(ax, slim(h, :));              % rule 3, full data range of the hemisphere
         else
             colormap(ax, parula(256)); clim(ax, [80 280]);             % rule 4
         end
@@ -45,14 +61,16 @@ for k = 1:size(M, 1)
         uistack(findobj(ax, 'Type', 'line'), 'top');               % coastline and grid above the land
         ax.YDir = 'normal';
         hn = ["Arctic", "Antarctic"]; title(ax, hn(h));
+        cb = colorbar(ax, 'southoutside');
+        if M{k, 3} == "sic", cb.Label.String = 'SIC [%]'; else, cb.Label.String = 'T_B [K]'; end
+        AX(h) = ax; CB(h) = cb;
     end
-    cb = colorbar(ax, 'southoutside'); cb.Position = [0.12 0.075 0.76 0.022];
-    if M{k, 3} == "sic", cb.Label.String = 'SIC [%]'; else, cb.Label.String = 'T_B [K]'; end
     close(src);
     % caption (report): AX1 T_B of the tie-point pixels (water and ice clusters), 2 Feb 1973;
-    %                   AX2/AX3 SIC uncorrected / RTM-corrected, 2 Feb 1973, 0.25 deg grid. Land grey.
+    %                   AX2/AX3 SIC uncorrected / RTM-corrected, 2 Feb 1973, 0.25 deg grid, SIC not clipped (colour
+%                   range = full data range, one per hemisphere, same in AX2 and AX3). Land grey.
     report_style(fig);
-    ax.Position = pos{2};
+    for h = 1:2, AX(h).Position = pos{h}; CB(h).Position = cpos{h}; end
     exportgraphics(fig, fullfile('output', [M{k, 2} '.png']), 'Resolution', 150);
     close(fig);
     fprintf('saved output/%s.png\n', M{k, 2});

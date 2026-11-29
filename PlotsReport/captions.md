@@ -59,8 +59,8 @@ corrected - uncorrected, (d) part of ΔSIC that comes from W. Black: isobars eve
 x: core; dashed circle: 600 km around the core; magenta: transect line; grey: land. Window 3000 km, polar projection.
 
 **D1_sic_day_map**: SIC on 2 Feb 1973 from this work, (a, c) without and (b, d) with the RTM correction (2 iterations,
-daily tie points). All orbits of the day averaged on the 30 km polar grid (no interpolation), SIC not clipped, colour
-scale 0-100 %. White: no data, grey: land (ERA5), circles every 10° latitude. Single empty ocean cells (gaps between
+daily tie points). All orbits of the day averaged on the 30 km polar grid (no interpolation), SIC not clipped. The colour
+scale spans the full data range, one scale per hemisphere and the same with and without correction. White: no data, grey: land (ERA5), circles every 10° latitude. Single empty ocean cells (gaps between
 scan lines) are filled with the mean of their neighbours for the display only. Same day as AX2/AX3.
 
 **D2_tiepoint_tb_map**: Corrected T_B of the tie-point pixels (water and ice clusters) on 2 Feb 1973, cell mean on the
@@ -97,5 +97,5 @@ SP-459 Antarctic): (a) atlas scan, (b) atlas read from the colours, (c) this wor
 (d) agreement with both 15 % edges. Grey: land. Light grey: not compared (no data, or ocean in only one of the maps).
 
 **AX1_tiepoint_tb_map**, **AX2_sic_uncorrected_map**, **AX3_sic_corrected_map** (Axel): T_B of the tie-point pixels
-and SIC without / with correction on 2 Feb 1973 from Axel's pipeline, 0.25° grid. Land grey. Our version of the same
+and SIC without / with correction on 2 Feb 1973 from Axel's pipeline, 0.25° grid. SIC not clipped, colour scale over the full data range, one per hemisphere and the same in AX2 and AX3. Land grey. Our version of the same
 maps: D1, D2.

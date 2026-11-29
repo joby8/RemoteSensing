@@ -2,7 +2,8 @@
 %  Pixels and SIC as B7/B8: correct_day.m (A6b, NIT = 2), all corrected pixels |lat| >= 50, tie points of the day.
 %  Resampling: 30 km polar-stereographic grid of C2/B8 (cell mean of all pixels of all orbits of the day, no
 %  interpolation), so the maps are directly comparable with C2 and B8. Land grey (ERA5, cells seen only as land).
-%  D1_sic_day_map:      rows Arctic / Antarctic, columns SIC uncorrected / corrected (not clipped, as B8)
+%  D1_sic_day_map:      rows Arctic / Antarctic, columns SIC uncorrected / corrected (not clipped; colour range =
+%                       data min/max per hemisphere, same for uncorrected and corrected, Jo 2026-11-29)
 %  D2_tiepoint_tb_map:  T_B of the tie-point cluster pixels (water and ice), corrected T_B, rows Arctic / Antarctic
 % Run from the project root:  matlab -batch "addpath('src/matlab'); run('src/matlab/d1_day_maps.m')"
 % Outputs: output/D1_sic_day_map.png, output/D2_tiepoint_tb_map.png
@@ -56,12 +57,15 @@ tl = tiledlayout(fig, 2, 2, 'TileSpacing','compact','Padding','compact');
 col = ["uncorrected", "corrected"];
 for h = 1:2
     G = M(h); land = (C2.landO(:, :, h) | G.nl > G.n) & ~out50;
+    Z = {G.su ./ G.n, G.sc ./ G.n};
+    for c = 1:2, z = Z{c}; z(G.n == 0) = NaN; z = fillholes(z, land); z(out50) = NaN; Z{c} = z; end
+    v = [Z{1}(:); Z{2}(:)]; lim = [floor(min(v)/10) ceil(max(v)/10)] * 10;   % one range per hemisphere, from the data
+    fprintf('D1 %s: SIC %.1f to %.1f %%, colour range [%d %d]\n', names(h), min(v), max(v), lim);
     for c = 1:2
         ax = nexttile(tl); hold(ax, 'on');
-        if c == 1, z = G.su ./ G.n; else, z = G.sc ./ G.n; end
-        z(G.n == 0) = NaN; z = fillholes(z, land); z(out50) = NaN;
+        z = Z{c};
         mapit(ax, gk, z, land, n, Re);
-        colormap(ax, jet(256)); clim(ax, [0 100]);                   % rule 3, 0-100 % as C2 (values beyond saturate)
+        colormap(ax, jet(256)); clim(ax, lim);                       % rule 3, SIC not clipped, full data range
         if c == 2, cb = colorbar(ax); cb.Label.String = 'SIC [%]'; end
         title(ax, sprintf('%s, %s', names(h), col(c)));
         if h == 2, xlabel(ax, 'x [1000 km]'); else, xticklabels(ax, []); end
@@ -69,7 +73,8 @@ for h = 1:2
     end
 end
 % caption (report): SIC on 2 Feb 1973 from this work, left without, right with the RTM correction (2 iterations, daily
-% tie points); all orbits of the day averaged on the 30 km polar grid (no interpolation), SIC not clipped; white: no
+% tie points); all orbits of the day averaged on the 30 km polar grid (no interpolation), SIC not clipped (colour
+% range = full data range, one per hemisphere, same for both columns); white: no
 % data, grey: land (ERA5), circles every 10 deg latitude. Same day as Axel's maps AX2/AX3. Single empty ocean cells
 % (gaps between scan lines) are filled with the mean of their neighbours for the display only.
 report_style(fig, 'width', 'full', 'aspect', 0.92);
