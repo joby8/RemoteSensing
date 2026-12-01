@@ -3,7 +3,7 @@ clear
 
 init;
 
-days = 2:2;
+days = 10:10;
 
 inc = 1:78;
 
